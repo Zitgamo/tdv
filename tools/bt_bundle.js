@@ -1,4 +1,5 @@
-const st={market:"vn",sig:{swing:5,swing2:50,luxConf:false,trailPad:0.2,planCost:0}};
+const st={market:"vn",interval:"1m",sig:{swing:5,swing2:50,luxConf:false,trailPad:0.2,planCost:0,htfBias:false}};
+const IV = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
 function calcMS(bs, L, big, conf) {
   const n = bs.length, ev = []; if (n < L + 2) return ev;
   big = big == null ? ((st && st.sig && st.sig.swing2) || 50) : big;
@@ -64,8 +65,26 @@ function planFor(bs, e, padK, cut, tk) {   // dựng 1 kế hoạch từ 1 sự 
 }
 function atrAt(bs, i) { let a = null; for (let q = Math.max(1, i - 200); q <= i; q++) { const b = bs[q], pc = bs[q - 1].close, tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc)); a = a == null ? tr : (a * 13 + tr) / 14; } return a || 0; }
 function planCostFor(price, atr, mk) { mk = mk || st.market; const c = +st.sig.planCost || 0; if (c > 0) return c; if (mk === 'vn') return 0.5; if (mk === 'futures' || mk === 'spot') return price * 0.0007; return 0.1 * atr; }
+const HTFS = { '1m': ['5m', '15m'], '5m': ['15m', '1h'], '15m': ['1h', '4h'] };
+const HTFC = { bs: null, n: 0, t: 0, iv: '', v: null };
+function htfBias(bs, iv) {   // → { tfs, per: [mảng bias theo từng khung], all: mảng bias chung (1 / −1 / 0 = lệch hoặc chưa rõ) }
+  const tfs = HTFS[iv]; if (!tfs || !bs.length) return null;
+  if (HTFC.bs === bs && HTFC.n === bs.length && HTFC.t === bs[bs.length - 1].time && HTFC.iv === iv) return HTFC.v;
+  const n = bs.length, per = tfs.map(tf => {
+    const sec = IV[tf], h = []; let key = null;
+    for (let i = 0; i < n; i++) { const b = bs[i], k = Math.floor(b.time / sec);
+      if (k === key) { const x = h[h.length - 1]; x.high = Math.max(x.high, b.high); x.low = Math.min(x.low, b.low); x.close = b.close; x.last = i; }
+      else { h.push({ time: k * sec, open: b.open, high: b.high, low: b.low, close: b.close, last: i }); key = k; } }
+    const ev = calcMS(h, 5, 50, false), out = new Int8Array(n); let j = 0, k = 0, cur = 0;
+    for (let i = 0; i < n; i++) { while (j < h.length && h[j].last < i) { while (k < ev.length && ev[k].i <= j) { cur = ev[k].up ? 1 : -1; k++; } j++; } out[i] = cur; }
+    return out; });
+  const all = new Int8Array(n); for (let i = 0; i < n; i++) { const v = per[0][i]; all[i] = v && per.every(a => a[i] === v) ? v : 0; }
+  const v = { tfs, per, all }; Object.assign(HTFC, { bs, n, t: bs[n - 1].time, iv, v }); return v;
+}
+const htfOn = () => !!(st.sig.htfBias && HTFS[st.interval]);
+function htfOK(bs, e) { if (!htfOn()) return true; const H = htfBias(bs, st.interval); return !!H && H.all[e.i] === (e.up ? 1 : -1); }
 function planSeq(bs, evs, padK, from, tk) {
-  const S = []; for (const e of evs) { if (e.i < from || e.type !== 'CHoCH') continue; const w = sweepOf(bs, e); if (w && w.swept) S.push(e); }
+  const S = []; for (const e of evs) { if (e.i < from || e.type !== 'CHoCH') continue; const w = sweepOf(bs, e); if (w && w.swept && htfOK(bs, e)) S.push(e); }
   const trades = [], seen = new Map(); let busy = -1, act = null;
   for (let q = 0; q < S.length; q++) { const e = S[q]; if (e.i <= busy) continue; act = null;
     const P = planFor(bs, e, padK, q + 1 < S.length ? S[q + 1].i : Infinity, tk); if (!P || !(P.R > 0)) continue; seen.set(e, P);
