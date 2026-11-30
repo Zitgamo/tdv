@@ -120,6 +120,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span class="sp"></span>
   <button class="btn" id="wlbtn" title="Bảng setup của cả watchlist: mã nào đang gần điểm vào nhất">📋 Bảng setup</button>
   <button class="btn" id="sigbtn" title="Supertrend, BOS/CHoCH và báo tín hiệu">🔔 Tín hiệu</button>
+  <button class="btn" id="arbtn" title="Cảnh báo chạy nền cho nhiều mã / nhiều khung cùng lúc (vd CHoCH 5m ETH, đảo Supertrend 15m BTC) — không cần mở chart đó">🔔+ Nhiều chart</button>
   <button class="btn" id="bestbtn" title="Mở đúng chiêu đang test tốt nhất: VN30F1M khung 1m, setup quét → CHoCH → limit 2R, lọc bias 5m + 15m cùng chiều, lọc Confluence LuxAlgo. Backtest 12/2025–11/2026 (dữ liệu Entrade): 73 lệnh, WR 49%, PF 1.68. 2 năm trước chưa lãi → đang chạy thử, nhật ký tự chấm.">⭐ Chiêu tốt nhất</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐" style="color:#f2cc60">🛠 Đặt làm chiêu riêng</button>
   <span id="live" title="Bấm để xem chi tiết kết nối"></span>
@@ -137,7 +138,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
-  <span id="ver">v43</span>
+  <span id="ver">v44</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -366,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v43', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v44', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1357,10 +1358,10 @@ function fire(o) { return fireRaw(o); }
 function fireRaw(o) {
   const g = st.sig;
   const gate = { APLUS: 'aAplus', SETUP: 'aSetup', PLAN: 'aPlan', TRAIL: 'aTrail', XAU1: 'xau1', OBH1: 'obh1', BOS: 'aBos', CHoCH: 'aChoch', ST: 'aSt', IFVG: 'aIfvg', MACD: 'aMacd', RSI: 'aRsi', SESS: 'aSess', LINE: 'aLine' }[o.type];
-  if (gate && !g[gate]) return;
-  const key = [o.sym, st.interval, o.type, o.up, o.t, o.text || ''].join('|');
+  if (gate && !g[gate] && !o.force) return;
+  const key = [o.sym, o.tf || st.interval, o.type, o.up, o.t, o.text || ''].join('|');
   if (alerted.has(key) || o.t < appStart) return; alerted.add(key);
-  const msg = ['OBH1', 'XAU1'].includes(o.type) ? `${o.up ? '🟢' : '🔴'} ${o.sym} · ${o.text}` : `${o.type === 'SESS' ? '🕒' : o.up ? '🟢' : '🔴'} ${o.sym} ${st.interval} · ${o.text || ((o.type === 'ST' ? 'Supertrend đảo' : o.type) + (o.up ? ' TĂNG' : ' GIẢM'))} @ ${o.price}`;
+  const msg = ['OBH1', 'XAU1'].includes(o.type) ? `${o.up ? '🟢' : '🔴'} ${o.sym} · ${o.text}` : `${o.type === 'SESS' ? '🕒' : o.up ? '🟢' : '🔴'} ${o.sym} ${o.tf || st.interval} · ${o.text || ((o.type === 'ST' ? 'Supertrend đảo' : o.type) + (o.up ? ' TĂNG' : ' GIẢM'))} @ ${o.price}`;
   const muted = g.chopMute && o.chop && !['SESS', 'LINE', 'OBH1', 'XAU1'].includes(o.type);
   sigLog.unshift({ msg: (muted ? '🔇 ' : '') + msg, sym: o.sym, at: Date.now() }); sigLog = sigLog.slice(0, 50); LS.set('tdv:siglog', sigLog); renderLog();
   if (muted) return;
@@ -2197,6 +2198,59 @@ renderMAList(); syncUI();
 window.__tdv = { aplusCheck, luxRange, APLUS, planFor, JR, jrTrack, jrStats, WL, wlInfo, renderFavs, renderWlTab, planBacktest, demoBars, runScan, PLAN, calcPlan, st, D, candle, S, rp, chop, fireRaw, OBH, obh1Signals, TR, swingPivots, X1, x1Calc, x1Resolve, x1Run, obh1Resolve, obh1Run, EMBED, SLOT, calcIFVG, calcMACD, calcVWAP, calcSessions, get rsiArr() { return rsiArr; }, get ifvg() { return ifvg; }, get sess() { return sess; }, get macdArr() { return macdArr; }, get lower() { return lower; }, calcSMC, get smc() { return smc; }, maSeries, calcST, calcMS, fire, runScan, get msEv() { return msEv; }, get stArr() { return stArr; }, get drawings() { return drawings; }, get bars() { return bars; }, V, chart };
 load(); loadSymbols();
 requestAnimationFrame(frame);
+/* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
+function arInit(){
+
+  if (EMBED) return;
+  var DEP={getK:getK,calcMS:calcMS,calcST:calcST,fireRaw:fireRaw,wlGate:wlGate}; window.__tdvARdep=DEP;
+  var KEY='tdv:arules', box=document.getElementById('tdvAR'), busy=false;
+  var rules=LS.get(KEY,[]); if(!Array.isArray(rules)) rules=[];
+  var save=function(){ LS.set(KEY,rules.map(function(r){return {sym:r.sym,mk:r.mk,tf:r.tf,ch:r.ch,bos:r.bos,st:r.st}})) };
+  var resolve=function(s){ s=String(s||'').toUpperCase().replace(/[^A-Z0-9_]/g,''); if(!s) return null;
+    var al=ALIAS[s]; if(al){ return al[0] ? {sym:al[0],mk:al[2]} : null; }
+    if(isVN(s)) return {sym:s,mk:'vn'};
+    if(st.market==='mt5') return {sym:s,mk:'mt5'};
+    if(!/USDT$/.test(s)) s+='USDT';
+    return {sym:s,mk:st.market==='spot'?'spot':'futures'}; };
+  var hhmm=function(t){ if(!t) return '–'; var d=new Date(t*1000); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); };
+  function render(){ var tb=document.getElementById('arRows'); tb.innerHTML='';
+    if(!rules.length){ tb.innerHTML='<tr><td colspan=5 style="color:#787b86">Chưa có dòng nào.</td></tr>'; }
+    rules.forEach(function(r,i){ var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+r.sym+'</td><td>'+r.tf+'</td><td>'+[r.ch&&'CHoCH',r.bos&&'BOS',r.st&&'Supertrend'].filter(Boolean).join(' · ')+'</td><td>'+(r.err?'<span style="color:#f23645" title="'+r.err+'">lỗi</span>':hhmm(r.last))+'</td><td><button class="del" title="Xoá">✕</button></td>';
+      tr.querySelector('.del').onclick=function(){ rules.splice(i,1); save(); render(); }; tb.appendChild(tr); });
+    var b=document.getElementById('arbtn'); if(b){ b.classList.toggle('on',rules.length>0); b.textContent='🔔+ Nhiều chart'+(rules.length?' ('+rules.length+')':''); } }
+  document.getElementById('arAdd').onclick=function(){
+    var r=resolve(document.getElementById('arSym').value); if(!r){ toast('Chưa xem được mã này'); return; }
+    if(rules.length>=12){ toast('Tối đa 12 dòng'); return; }
+    var c={sym:r.sym,mk:r.mk,tf:document.getElementById('arTf').value,ch:document.getElementById('arCh').checked,bos:document.getElementById('arBos').checked,st:document.getElementById('arSt').checked};
+    if(!c.ch&&!c.bos&&!c.st){ toast('Chọn ít nhất 1 loại báo'); return; }
+    if(rules.some(function(x){return x.sym===c.sym&&x.tf===c.tf})){ toast(c.sym+' '+c.tf+' đã có'); return; }
+    rules.push(c); save(); document.getElementById('arSym').value=''; render(); tick(); };
+  document.getElementById('arbtn').onclick=function(){ render(); box.style.display='flex'; };
+  document.getElementById('tdvARX').onclick=function(){ box.style.display='none'; };
+  box.addEventListener('click',function(e){ if(e.target===box) box.style.display='none'; });
+  async function check(r){
+    var iv=IV[r.tf], now=Date.now()/1000, closedOpen=Math.floor(now/iv)*iv-iv;
+    if(r.last===closedOpen || now < closedOpen+iv+3) return;
+    if(r.mk==='futures'||r.mk==='spot'){ if(Date.now()<WL.pauseUntil) return; await DEP.wlGate(); }
+    var j=await DEP.getK(r.mk,r.sym,r.tf,300);
+    var bs=j.map(function(k){return {time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}});
+    if(bs.length && bs[bs.length-1].time+iv>now) bs.pop();
+    var ci=bs.length-1; if(ci<50 || bs[ci].time!==closedOpen) return;   // nến chưa về đủ → thử lại vòng sau
+    var g=st.sig, t=bs[ci].time+iv, price=String(bs[ci].close), first=r.last==null; r.last=closedOpen; r.err='';
+    if(first) return;                                                     // vòng đầu chỉ lấy mốc, không báo nến cũ
+    if(r.ch||r.bos) DEP.calcMS(bs,g.swing).forEach(function(ev){ if(ev.i===ci && ((ev.type==='CHoCH'&&r.ch)||(ev.type==='BOS'&&r.bos))) DEP.fireRaw({sym:r.sym,tf:r.tf,type:ev.type,up:ev.up,price:price,t:t,force:true}); });
+    if(r.st){ var a=DEP.calcST(bs,g.atr,g.mult); if(a[ci]&&a[ci-1]&&a[ci].dir!==a[ci-1].dir) DEP.fireRaw({sym:r.sym,tf:r.tf,type:'ST',up:a[ci].dir===1,price:price,t:t,force:true}); }
+  }
+  async function tick(){ if(busy||!rules.length) return; busy=true;
+    try{ for(var i=0;i<rules.length;i++){ try{ await check(rules[i]); }catch(e){ rules[i].err=String(e&&e.message||e).slice(0,120); if(typeof wlCheckHttp==='function' && wlCheckHttp(e)) break; } } }
+    finally{ busy=false; if(box.style.display==='flex') render(); } }
+  window.tdvAlertRules=function(){ return rules; }; window.tdvAlertTick=tick;
+  render(); setInterval(tick,15000); setTimeout(tick,4000);
+
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arInit); else arInit();
+
 })();
 </script>
 <!-- v42: ☕ mời ly Starbuck (QR MoMo/VietQR của Khoa) -->
@@ -2281,5 +2335,35 @@ requestAnimationFrame(frame);
   };
 })();
 </script>
+<!-- v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) -->
+<style>
+#tdvAR{position:fixed;inset:0;z-index:100000;background:#000a;display:none;align-items:center;justify-content:center}
+#tdvAR .box{background:#1e222d;color:#d1d4dc;border:1px solid #363a45;border-radius:14px;padding:14px 18px;width:min(560px,95vw);max-height:90vh;overflow:auto;font:13px system-ui,sans-serif;line-height:1.5}
+#tdvAR h3{margin:0 0 4px;font-size:15px;color:#fff}
+#tdvAR .x{float:right;cursor:pointer;font-size:18px;color:#888}
+#tdvAR table{width:100%;border-collapse:collapse;margin:8px 0}
+#tdvAR td,#tdvAR th{border-bottom:1px solid #2a2e39;padding:5px 4px;text-align:left;font-size:12.5px}
+#tdvAR input,#tdvAR select{background:#131722;color:#d1d4dc;border:1px solid #363a45;border-radius:5px;padding:4px 6px;font:12.5px system-ui}
+#tdvAR .add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#131722;border-radius:8px;padding:8px}
+#tdvAR button.b{background:#2962ff;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+#tdvAR .del{background:none;border:0;color:#f23645;cursor:pointer;font-size:14px}
+#tdvAR .note{font-size:11.5px;color:#787b86;margin-top:6px}
+</style>
+<div id="tdvAR"><div class="box">
+ <span class="x" id="tdvARX">✕</span>
+ <h3>🔔+ Cảnh báo nhiều chart</h3>
+ Báo khi nến đóng, cho từng mã + khung riêng, không cần đang mở chart đó. Báo qua âm thanh / Telegram theo cài đặt trong 🔔 Tín hiệu.
+ <table><thead><tr><th>Mã</th><th>Khung</th><th>Báo</th><th>Lần quét</th><th></th></tr></thead><tbody id="arRows"></tbody></table>
+ <div class="add">
+  <input id="arSym" placeholder="Mã: ETH, BTCUSDT, XAUUSD, VN30F1M" style="width:190px">
+  <select id="arTf"><option>1m</option><option selected>5m</option><option>15m</option><option>30m</option><option>1h</option><option>4h</option><option>1d</option></select>
+  <label><input type="checkbox" id="arCh" checked> CHoCH</label>
+  <label><input type="checkbox" id="arBos"> BOS</label>
+  <label><input type="checkbox" id="arSt" checked> Supertrend đảo</label>
+  <button class="b" id="arAdd">+ Thêm</button>
+ </div>
+ <div class="note">BOS/CHoCH và Supertrend dùng đúng thông số đang chọn trong 🔔 Tín hiệu (swing, ATR × hệ số, lọc Confluence). Tab TDV phải đang mở (có thể để ở nền). Tối đa 12 dòng.</div>
+</div></div>
+
 </body>
 </html>
