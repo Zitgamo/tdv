@@ -134,7 +134,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
   <button class="btn" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
   <span id="count"></span>
-  <span id="ver">v38</span>
+  <span id="ver">v39</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -174,6 +174,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <div class="note">Dòng chữ trên chart ghi đáy tạo ra cú phá lên (BOS/CHoCH tăng) gần nhất và đỉnh tạo ra cú phá xuống gần nhất, cập nhật ngay khi nến phá đóng. SL cấu trúc: BUY = đáy đó − đệm, SELL = đỉnh đó + đệm. Dòng ➜ là SL nên dùng: khi giá đã cách SL cấu trúc hơn 3 ATR thì bám thêm đỉnh (đáy) của nhịp − 3 ATR (siết còn 2 ATR khi cách hơn 6 ATR), lấy mức chặt hơn và không bao giờ nới ra. Dòng cuối: lãi tính từ nến mở sóng; đạt 10 ATR là deal bất thường → chốt hết (vào lệnh muộn hơn thì tự tính: giá vào ± 10 × ATR lúc vào). Chỉ dời SL theo hướng có lợi. Giá theo nguồn đang xem; xem lệnh Exness thì quy đổi chênh lệch giá.</div>
     <label><input type="checkbox" data-k="plan"> Kế hoạch vào lệnh: quét thanh khoản → CHoCH → limit tại mức phá</label>
     <label><input type="checkbox" data-k="aPlan"> Báo khi có setup mới / khớp / hủy</label>
+    <label title="Chỉ vào setup khi cấu trúc 2 khung lớn hơn cùng chiều (khung 1m: bias 5m + 15m; 5m: 15m + 1h; 15m: 1h + 4h). Nến khung lớn gộp từ nến đang xem, chỉ dùng nến đã đóng. Test 30/11/2026 trên VN30F1M khung 1m: năm gần nhất PF 1.51 (106 lệnh), nhưng 2 năm trước chưa lãi — đang chạy thử bằng nhật ký."><input type="checkbox" data-k="htfBias"> Lọc bias khung lớn (1m: 5m + 15m cùng chiều)</label>
     <div class="row">Phí + trượt mỗi lệnh <input type="number" data-k="planCost" min="0" step="0.01"> (0 = tự: phái sinh VN 0.5 điểm; Binance 0.07% giá; nguồn khác 0.1 × ATR)</div>
     <div class="note">Setup (giống mô hình Mitigation Block): đáy tạo cú phá lên phải thủng mọi đáy trong 30 nến trước nó (quét thanh khoản bên bán), rồi giá đóng vượt đỉnh swing = CHoCH. Khi đó kẻ BUY LIMIT đúng tại mức vừa bị phá, SL = đáy quét − đệm, TP = 2R; hủy sau 20 nến, khi giá chạy 2R mà không hồi về, hoặc khi có setup mới hơn. Limit chỉ tính khớp khi giá xuyên qua mức ít nhất 1 bước giá; đang giữ lệnh thì bỏ qua setup mới. SELL ngược lại. BOS và CHoCH không có quét → ô ghi KHÔNG VÀO. Mỗi mã khác nhau: bấm "Test setup trên mã này" trong ô để TDV tải ~30.000 nến cũ (1–2 phút, ≤ 20 request/phút) và tự chấm setup trên chính mã + khung đó; kết quả lưu trong máy và gắn với cài đặt swing / Confluence / đệm (đổi cài đặt là phải test lại). CÓ LỢI THẾ khi: ≥ 100 lệnh, PF ≥ 1.3, hai nửa đều > 1 và PF cao hơn 90% lần vào ngẫu nhiên. Số cũ (tính chạm là khớp, lạc quan hơn bản này) — Quân sư test 27/11/2026 (M1): VN30F1M 129 phiên PF 1.18 (hai nửa 1.15 / 1.21, phí 0.5 điểm); ETHUSDT 7 ngày PF 1.29 (phí 0.07%); XAUUSDT 7 ngày PF 0.80 (spread 0.30); BTCUSDT 7 ngày PF 0.83. Cùng tín hiệu mà bấm market đều xấu hơn. Đã thử khoảng 25 biến thể nên kết quả có thể bị thổi phồng.</div>
     <label><input type="checkbox" data-k="ob"> Order block</label>
@@ -358,7 +359,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v38', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v39', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -835,8 +836,27 @@ function planFor(bs, e, padK, cut, tk) {   // dựng 1 kế hoạch từ 1 sự 
    - đang giữ lệnh đã khớp → bỏ qua mọi setup xuất hiện trước khi lệnh đóng
    - lệnh chờ chưa khớp → bị thay ngay khi có setup mới hơn (khớp trên chính nến đó vẫn tính)
    Mọi quyết định chỉ dùng nến đã đóng tới thời điểm đó. */
+/* v39: lọc bias khung lớn — 2 khung lớn hơn phải cùng chiều với setup (chỉ dùng nến khung lớn ĐÃ ĐÓNG trước nến setup) */
+const HTFS = { '1m': ['5m', '15m'], '5m': ['15m', '1h'], '15m': ['1h', '4h'] };
+const HTFC = { bs: null, n: 0, t: 0, iv: '', v: null };
+function htfBias(bs, iv) {   // → { tfs, per: [mảng bias theo từng khung], all: mảng bias chung (1 / −1 / 0 = lệch hoặc chưa rõ) }
+  const tfs = HTFS[iv]; if (!tfs || !bs.length) return null;
+  if (HTFC.bs === bs && HTFC.n === bs.length && HTFC.t === bs[bs.length - 1].time && HTFC.iv === iv) return HTFC.v;
+  const n = bs.length, per = tfs.map(tf => {
+    const sec = IV[tf], h = []; let key = null;
+    for (let i = 0; i < n; i++) { const b = bs[i], k = Math.floor(b.time / sec);
+      if (k === key) { const x = h[h.length - 1]; x.high = Math.max(x.high, b.high); x.low = Math.min(x.low, b.low); x.close = b.close; x.last = i; }
+      else { h.push({ time: k * sec, open: b.open, high: b.high, low: b.low, close: b.close, last: i }); key = k; } }
+    const ev = calcMS(h, 5, 50, false), out = new Int8Array(n); let j = 0, k = 0, cur = 0;
+    for (let i = 0; i < n; i++) { while (j < h.length && h[j].last < i) { while (k < ev.length && ev[k].i <= j) { cur = ev[k].up ? 1 : -1; k++; } j++; } out[i] = cur; }
+    return out; });
+  const all = new Int8Array(n); for (let i = 0; i < n; i++) { const v = per[0][i]; all[i] = v && per.every(a => a[i] === v) ? v : 0; }
+  const v = { tfs, per, all }; Object.assign(HTFC, { bs, n, t: bs[n - 1].time, iv, v }); return v;
+}
+const htfOn = () => !!(st.sig.htfBias && HTFS[st.interval]);
+function htfOK(bs, e) { if (!htfOn()) return true; const H = htfBias(bs, st.interval); return !!H && H.all[e.i] === (e.up ? 1 : -1); }
 function planSeq(bs, evs, padK, from, tk) {
-  const S = []; for (const e of evs) { if (e.i < from || e.type !== 'CHoCH') continue; const w = sweepOf(bs, e); if (w && w.swept) S.push(e); }
+  const S = []; for (const e of evs) { if (e.i < from || e.type !== 'CHoCH') continue; const w = sweepOf(bs, e); if (w && w.swept && htfOK(bs, e)) S.push(e); }
   const trades = [], seen = new Map(); let busy = -1, act = null;
   for (let q = 0; q < S.length; q++) { const e = S[q]; if (e.i <= busy) continue; act = null;
     const P = planFor(bs, e, padK, q + 1 < S.length ? S[q + 1].i : Infinity, tk); if (!P || !(P.R > 0)) continue; seen.set(e, P);
@@ -851,13 +871,13 @@ function calcPlan(bs, evs, padK, tk) {
   let P = sq.act;
   if (P) { if (P.e !== le) P.latest = planFor(bs, le, padK, Infinity, tk); }
   else if (sq.S.includes(le)) P = sq.seen.get(le) || sq.trades[sq.trades.length - 1] || null;
-  else P = planFor(bs, le, padK, Infinity, tk);
+  else { P = planFor(bs, le, padK, Infinity, tk); if (P && P.kind === 'setup' && !htfOK(bs, le)) P = Object.assign(P, { kind: 'bias' }); }
   if (P) P.cutI = sq.S.map(e => e.i);
   return P;
 }
 /* v30: mỗi mã tự test setup trên dữ liệu của chính nó (không mượn số của mã khác) */
 const PT = { busy: false, msg: '' };
-const ptKeyFor = (mk, sym, iv) => { const g = st.sig; return `tdv:ptest2:${mk}|${sym}|${iv}|${g.swing || 5}|${g.swing2 || 50}|${g.luxConf ? 1 : 0}|${g.trailPad == null ? 0.2 : g.trailPad}`; }, ptKey = () => ptKeyFor(st.market, st.symbol, st.interval);
+const ptKeyFor = (mk, sym, iv) => { const g = st.sig; return `tdv:ptest2:${mk}|${sym}|${iv}|${g.swing || 5}|${g.swing2 || 50}|${g.luxConf ? 1 : 0}|${g.trailPad == null ? 0.2 : g.trailPad}${g.htfBias && HTFS[iv] ? '|htf' : ''}`; }, ptKey = () => ptKeyFor(st.market, st.symbol, st.interval);
 function planCostFor(price, atr, mk) { mk = mk || st.market; const c = +st.sig.planCost || 0; if (c > 0) return c; if (mk === 'vn') return 0.5; if (mk === 'futures' || mk === 'spot') return price * 0.0007; return 0.1 * atr; }
 function planBacktest(bs, padK, mk) {
   const n = bs.length, A = []; let s0 = 0;
@@ -1057,8 +1077,12 @@ function updatePlan() {
     isSetup ? mk('③', 'ok', `Xung lực: ${up ? 'đỉnh' : 'đáy'} ${fmt(imp)} (cách mức phá ${(Math.abs(imp - P.lim) / (P.a || 1)).toFixed(1)} ATR)`) : mk('③', '', 'Xung lực: –'),
     isSetup ? mk('④', P.state === 'wait' ? '' : ['filled', 'tp', 'sl'].includes(P.state) ? 'ok' : 'bad', P.state === 'wait' ? `Chờ giá hồi về mức phá ${fmt(P.lim)} (limit, còn ${P.left} nến)` : ['filled', 'tp', 'sl'].includes(P.state) ? `Đã hồi về, khớp ${tm(P.fi)}` : 'Không hồi về → bỏ') : mk('④', '', 'Hồi về mức phá: –'),
     isSetup ? mk('⑤', 'ok', `SL ${fmt(P.sl)} (sau ${lowW} quét) · TP ${fmt(P.tp)} = 2R`) : mk('⑤', '', 'R:R ≥ 2: –')];
+  if (htfOn()) { const H = htfBias(closed, st.interval), L = closed.length - 1, w = v => v > 0 ? '<span class="ok">TĂNG</span>' : v < 0 ? '<span class="bad">GIẢM</span>' : '–';
+    if (H) h += `Bias khung lớn: ${H.tfs.map((tf, q) => tf + ' ' + w(H.per[q][L])).join(' · ')}${H.all[L] ? '' : ' <small>(lệch nhau → không vào setup mới)</small>'}<br>`; }
   h += steps.join('<br>') + '<br>';
-  if (P.kind === 'bos') {
+  if (P.kind === 'bias') {
+    h += `SETUP ${dirTxt} (quét → CHoCH lúc ${tm(e.i)}) nhưng <span class="bad">NGƯỢC bias khung lớn</span> → KHÔNG VÀO (đang bật lọc bias).`;
+  } else if (P.kind === 'bos') {
     h += `BOS ${dirTxt} lúc ${tm(e.i)} — <span class="bad">KHÔNG VÀO</span> theo checklist (thiếu bước ① và ②). Chờ setup: quét thanh khoản → CHoCH.`;
   } else if (P.kind === 'choch') {
     h += `CHoCH ${dirTxt} lúc ${tm(e.i)} nhưng <span class="bad">CHƯA QUÉT thanh khoản</span> (${up ? 'đáy' : 'đỉnh'} tạo phá ${fmt(P.o.p)} không ${up ? 'thủng đáy' : 'vượt đỉnh'} 30 nến trước ${fmt(P.ext)}) → KHÔNG VÀO.<br>` +
