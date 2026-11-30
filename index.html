@@ -120,6 +120,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span class="sp"></span>
   <button class="btn" id="wlbtn" title="Bảng setup của cả watchlist: mã nào đang gần điểm vào nhất">📋 Bảng setup</button>
   <button class="btn" id="sigbtn" title="Supertrend, BOS/CHoCH và báo tín hiệu">🔔 Tín hiệu</button>
+  <button class="btn" id="bestbtn" title="Mở đúng chiêu đang test tốt nhất: VN30F1M khung 1m, setup quét → CHoCH → limit 2R, lọc bias 5m + 15m cùng chiều, lọc Confluence LuxAlgo. Backtest 12/2025–11/2026 (dữ liệu Entrade): 73 lệnh, WR 49%, PF 1.68. 2 năm trước chưa lãi → đang chạy thử, nhật ký tự chấm.">⭐ Chiêu tốt nhất</button>
   <span id="live" title="Bấm để xem chi tiết kết nối"></span>
   <span id="status"></span>
   <span id="price"></span>
@@ -134,7 +135,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
   <button class="btn" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
   <span id="count"></span>
-  <span id="ver">v40</span>
+  <span id="ver">v41</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -312,12 +313,16 @@ if (!st.vnAdded) {   // v17: VN30F1M joins the quick list once (the chart stays 
 if (/[?&]demo\b/.test(location.search)) st.market = 'demo';
 if (!IV[st.interval]) st.interval = '1h';
 if (!SRC[st.market] || (st.market === 'demo' && !/[?&]demo\b/.test(location.search))) st.market = 'futures';
-const SIG0 = { aAplus: true, aSetup: true, aSetupBad: false, aWl: false, wlSort: true, planCost: 0, plan: true, aPlan: true, trail: false, aTrail: false, trailPad: 0.2, xau1: false, obh1: false, chopWarn: true, chopMute: true, chopN: 4, ms2: false, swing2: 50, luxConf: true, ifvg: false, sess: false, vwap: false, macd: false, aIfvg: false, aMacd: false, aRsi: false, aSess: false, aLine: false, legend: true, st: true, ms: true, ob: true, fvg: true, rsi: false, rsiLen: 14, atr: 10, mult: 3, swing: 5, aBos: true, aChoch: true, aSt: true, scan: true, sound: true, desk: false, tg: false };
+const SIG0 = { aAplus: true, aSetup: true, aSetupBad: false, aWl: false, wlSort: true, planCost: 0, plan: true, aPlan: true, trail: false, aTrail: false, trailPad: 0.2, xau1: false, obh1: false, chopWarn: true, chopMute: true, chopN: 4, ms2: false, swing2: 50, luxConf: true, htfBias: true, ifvg: false, sess: false, vwap: false, macd: false, aIfvg: false, aMacd: false, aRsi: false, aSess: false, aLine: false, legend: true, st: true, ms: true, ob: true, fvg: true, rsi: false, rsiLen: 14, atr: 10, mult: 3, swing: 5, aBos: true, aChoch: true, aSt: true, scan: true, sound: true, desk: false, tg: false };
 st.sig = Object.assign({}, SIG0, st.sig || {});
 if (!Array.isArray(st.mas)) st.mas = (st.ema || []).filter(n => +n > 0).map(n => ({ t: 'EMA', n: +n }));
 delete st.ema;
 st.mas = st.mas.filter(m => m && (m.t === 'EMA' || m.t === 'SMA') && m.n >= 2 && m.n <= 1000);
 const QS = new URLSearchParams(location.search), EMBED = QS.has('embed'), SLOT = +QS.get('slot') || 0, LAYOUT = EMBED ? 1 : ([1, 2, 4].includes(+LS.get('tdv:layout', 1)) ? +LS.get('tdv:layout', 1) : 1);
+// v41: chiêu đang test tốt nhất (30/11/2026) — mở bằng nút ⭐ hoặc link ?best
+const BEST = { symbol: 'VN30F1M', market: 'vn', interval: '1m', sig: { plan: true, aPlan: true, aSetup: true, htfBias: true, luxConf: true } };
+const applyBestState = () => { st.symbol = BEST.symbol; st.market = BEST.market; st.interval = BEST.interval; Object.assign(st.sig, BEST.sig); };
+if (QS.has('best') && !EMBED) applyBestState();
 if (EMBED) {
   const d = LS.get('tdv:slot:' + SLOT, null) || { symbol: st.symbol, interval: [st.interval].concat(['1h', '15m', '5m', '4h', '1d'].filter(x => x !== st.interval))[SLOT] || st.interval };
   if (d.symbol) st.symbol = d.symbol; if (IV[d.interval]) st.interval = d.interval; document.body.classList.add('embed');
@@ -359,7 +364,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v40', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v41', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1501,6 +1506,7 @@ function obh1CSV() {
 function buildSigUI() {
   const g = st.sig, panel = $('#sigp');
   $('#wlbtn').onclick = () => { const b = $('#wltab'); b.hidden = !b.hidden; $('#wlbtn').classList.toggle('on', !b.hidden); if (!b.hidden) { if (!Object.keys(WL.rows).length) runScan(); renderWlTab(); } };
+  $('#bestbtn').onclick = () => { applyBestState(); document.querySelectorAll('#sigp [data-k]').forEach(inp => { const k = inp.dataset.k; if (inp.type === 'checkbox') inp.checked = !!st.sig[k]; }); aliasNote = ''; saveSettings(); load(); setStatus('Chiêu tốt nhất: VN30F1M 1m · quét → CHoCH → limit 2R · lọc bias 5m + 15m'); };
   $('#sigbtn').onclick = () => { panel.hidden = !panel.hidden; $('#sigbtn').classList.toggle('on', !panel.hidden); };
   panel.querySelectorAll('[data-k]').forEach(inp => {
     const k = inp.dataset.k;
