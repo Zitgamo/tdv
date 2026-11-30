@@ -122,7 +122,6 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="sigbtn" title="Supertrend, BOS/CHoCH và báo tín hiệu">🔔 Tín hiệu</button>
   <button class="btn" id="arbtn" title="Cảnh báo chạy nền cho nhiều mã / nhiều khung cùng lúc (vd CHoCH 5m ETH, đảo Supertrend 15m BTC) — không cần mở chart đó">🔔+ Nhiều chart</button>
   <button class="btn" id="bestbtn" title="Mở đúng chiêu đang test tốt nhất: VN30F1M khung 1m, setup quét → CHoCH → limit 2R, lọc bias 5m + 15m cùng chiều, lọc Confluence LuxAlgo. Backtest 12/2025–11/2026 (dữ liệu Entrade): 73 lệnh, WR 49%, PF 1.68. 2 năm trước chưa lãi → đang chạy thử, nhật ký tự chấm.">⭐ Chiêu tốt nhất</button>
-  <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐" style="color:#f2cc60">🛠 Đặt làm chiêu riêng</button>
   <span id="live" title="Bấm để xem chi tiết kết nối"></span>
   <span id="status"></span>
   <span id="price"></span>
@@ -138,7 +137,8 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
-  <span id="ver">v44</span>
+  <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
+  <span id="ver">v45</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -367,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v44', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v45', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
