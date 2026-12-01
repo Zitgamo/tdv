@@ -19,7 +19,7 @@ button,select,input{font:inherit;color:inherit}
 .btn:disabled{opacity:.35;cursor:default}
 #feedbtn,#wlbtn,#bestbtn{border-color:var(--line)}#feedbtn{font-weight:600}
 #more{position:fixed;z-index:30;min-width:230px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px;box-shadow:0 8px 24px #000c;display:flex;flex-direction:column;gap:2px}#more .btn{display:block;width:100%;text-align:left;padding:6px 10px}#more small{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 2px}#more label{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;gap:10px}#more #ver{color:inherit;font-size:inherit}
-#onb{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:40;width:min(360px,calc(100% - 24px));background:#161b22;border:1px solid #2b4a78;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px #000d;line-height:1.5}#onb small{color:var(--mut);display:block}#onb b{font-size:15px}#onb p{margin:6px 0 10px}#onb .row{display:flex;justify-content:space-between}#onb button{background:#21262d;border:1px solid #30363d;border-radius:6px;padding:5px 14px;cursor:pointer}#onb button.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}.onbhl{outline:2px solid #1f6feb!important;outline-offset:2px;border-radius:6px}
+#onb{position:fixed;left:50%;top:130px;transform:translateX(-50%);z-index:40;width:min(360px,calc(100% - 24px));background:#161b22;border:1px solid #2b4a78;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px #000d;line-height:1.5}#onb small{color:var(--mut);display:block}#onb b{font-size:15px}#onb p{margin:6px 0 10px}#onb .row{display:flex;justify-content:space-between}#onb button{background:#21262d;border:1px solid #30363d;border-radius:6px;padding:5px 14px;cursor:pointer}#onb button.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}.onbhl{outline:2px solid #1f6feb!important;outline-offset:2px;border-radius:6px}
 @media (max-width:760px){.bar{gap:4px;padding:4px 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar>*{flex:none}.bar .sp{flex:none;width:6px}#favs{flex-wrap:nowrap!important}#toasts{left:8px;right:8px;bottom:8px;align-items:stretch}#toasts div{max-width:none}#indbar button.off{display:none}.sep{display:none}#status{display:none}#plan{max-width:calc(100% - 20px);font-size:12px}#indbar{max-width:calc(100% - 20px)}#sym{width:96px}#cafebtn,#svcbtn{font-size:12px;padding:3px 6px}}
 #sym{width:120px;background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-weight:600;text-transform:uppercase}
 #sym:focus{outline:1px solid var(--acc)}
@@ -163,7 +163,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <span class="sep"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
-  <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="border-color:#6e5a1e;color:#f2cc60">🛠 Đặt làm chiêu riêng</button>
+  <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="border-color:#6e5a1e;color:#f2cc60">🛠 Chiêu riêng</button>
   <input type="file" id="impf" accept=".json,application/json" hidden>
 </div>
 <div id="main">
@@ -1180,7 +1180,7 @@ function updatePlan() {
   const Vsym = planVerdict(LS.get(ptKey(), null)), okSym = Vsym.cls === 'ok' || g.aSetupBad || isBest(st.symbol); PLAN.ok = okSym;
   ctx: { if (!okSym) {
     h = `<span class="pill ${up ? 'obuy' : 'osell'}">${up ? '▲' : '▼'} ${e.type} ${dirTxt}</span><span class="pill s-no">BỐI CẢNH</span> <span class="mu">${st.symbol} ${st.interval} · ATR ${fmt(P.a)} · phá ${fmt(e.p)} lúc ${tm(e.i)}</span><br>Bias: ${biasHtml(biasOf(closed, msEv))}<br>` +
-      `<small>Chiêu quét → CHoCH → limit 2R ${Vsym.cls === 'bad' ? '<span class="warn">KHÔNG có lợi thế trên mã này</span>' : 'chưa đạt test trên mã này'} → TDV không hiện điểm vào ở đây (chiêu này hiện chỉ đạt test trên VN30F1M 1m). Muốn xem vẫn hiện: Cài đặt → "hiện điểm vào… cả trên mã CHƯA ĐẠT test".</small>`;
+      `<small>Chiêu quét → CHoCH → limit ${Vsym.cls === 'bad' ? '<span class="warn">KHÔNG có lợi thế trên mã này</span>' : 'chưa đạt test trên mã này'} nên không hiện điểm vào (muốn vẫn xem: bật trong ⚙ Cài đặt).</small>`;
     break ctx; }
   // v29: checklist 5 bước (hình SMC setup): ① quét thanh khoản ② CHoCH ③ xung lực ④ hồi về mức phá (limit) ⑤ TP ≥ 2R
   const dirH = `<span class="${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${dirTxt}</span>`, SS = [];
