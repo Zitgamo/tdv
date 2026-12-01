@@ -138,7 +138,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver">v48</span>
+  <span id="ver">v49</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -367,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v48', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v49', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -2075,9 +2075,12 @@ window.addEventListener('keydown', e => {
 /* ---------- UI ---------- */
 const ALIAS = {};
 for (const [list, sym, note, mk] of [
-  ['US100 USTEC NAS100 NDX NASDAQ', 'QQQUSDT', 'Nasdaq-100 qua quỹ QQQ, giá theo QQQ chứ không theo điểm chỉ số'],
-  ['SP500 US500 SPX500 SPX', 'SPYUSDT', 'S&P 500 qua quỹ SPY, giá theo SPY chứ không theo điểm chỉ số'],
-  ['US30 DJI DOW DJ30', 'DIAUSDT', 'Dow Jones qua quỹ DIA, giá theo DIA chứ không theo điểm chỉ số'],
+  // v49 (request HaiDT 01/12): thêm cách gõ NDQ / USTECH100 / NQ…, ES / SNP500…; thêm Russell 2000 (IWM).
+  ['US100 USTEC USTECH USTECH100 UT100 NAS100 NAS NDX NDQ NQ NQ100 NASDAQ NASDAQ100', 'QQQUSDT', 'Nasdaq-100 qua quỹ QQQ, giá theo QQQ chứ không theo điểm chỉ số'],
+  ['SP500 US500 SPX500 SPX SNP500 ES', 'SPYUSDT', 'S&P 500 qua quỹ SPY, giá theo SPY chứ không theo điểm chỉ số'],
+  ['US2000 RUSSELL RUSSELL2000 RUT RTY', 'IWMUSDT', 'Russell 2000 qua quỹ IWM, giá theo IWM chứ không theo điểm chỉ số'],
+  // v49 SỬA LỖI: DIAUSDT trên Binance Futures là COIN DIA (crypto), KHÔNG phải quỹ Dow Jones → trước đây gõ US30 ra nhầm chart coin. Binance chưa có quỹ Dow.
+  ['US30 DJI DOW DJ30', '', 'Binance chưa có quỹ Dow Jones (mã DIAUSDT trên Binance là coin DIA, không phải Dow)'],
   ['USOIL WTI XTIUSD', 'CLUSDT', 'dầu WTI'], ['UKOIL BRENT XBRUSD', 'BZUSDT', 'dầu Brent'],
   ['XAUUSD GOLD', 'XAUUSDT', 'vàng'], ['XAGUSD SILVER', 'XAGUSDT', 'bạc'],
   ['EURUSD', 'EURUSD', FXNOTE, 'fx'], ['GBPUSD', 'GBPUSD', FXNOTE, 'fx'], ['USDJPY JPYUSD', 'USDJPY', FXNOTE, 'fx'],
