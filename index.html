@@ -154,7 +154,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v55</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v56</span>
   <span class="sep"></span>
   <button class="btn" id="accbtn">👤 Đăng nhập</button>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
@@ -386,7 +386,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v55', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v56', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1468,7 +1468,7 @@ function catInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
-  'v55 · ⚖ Đếm phiếu (hàng nút chỉ báo trên chart): bao nhiêu chỉ báo đang nghiêng short / long ở khung đang xem, bấm để xem từng phiếu. Chỉ là bối cảnh — đã test, không dùng làm tín hiệu vào lệnh.',
+  'v56 · ⚖ Đồng thuận (hàng nút chỉ báo trên chart): Supertrend của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không + đếm chỉ báo short / long ở khung đang xem. Bấm để xem chi tiết và kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.',
   'v54 · 👤 Đăng nhập (tuỳ chọn, góc trên bên phải): đăng nhập Google để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ tự đồng bộ sang máy khác. Không đăng nhập vẫn dùng như cũ.',
   'v53 · 📥 Tín hiệu mới: danh sách tín hiệu tách khỏi bảng cài đặt, có số chưa đọc, lọc theo loại, bấm để mở đúng mã + khung. Nút cài đặt cũ đổi tên thành 🔔 Cài đặt tín hiệu.',
   'v52 · 📚 Danh mục (cạnh ô mã): mọi mã xem được, chia nhóm Crypto / ETF & chỉ số / Cổ phiếu Mỹ / châu Á / Hàng hoá / Forex / Phái sinh VN, có tìm theo tên.',
@@ -1550,6 +1550,19 @@ const INDS = [['plan', () => 'Kế hoạch vào'], ['st', g => `Supertrend ${g.a
 /* v55: ⚖ ĐẾM PHIẾU — bao nhiêu chỉ báo đang nghiêng long / short trên khung đang xem (nến đã đóng, theo đúng thông số đang cài).
    Chỉ để nhìn nhanh bối cảnh. Đã test 01/12/2026 trên ETH 12 tháng (1m/5m/15m/1h): đủ 8/8 chiếm ~30% thời gian và KHÔNG dự báo được chiều
    (vào khi vừa đủ 8/8: PF sau phí 0.34 / 0.59 / 0.73 / 1.06; phí 0 vẫn ≤1 ở 1m–15m) → không phải tín hiệu vào lệnh. */
+/* v56: ⚖ ĐỒNG THUẬN KHUNG — Supertrend(20,3) của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không (nến đã đóng). Đây là thứ duy nhất trong các bài "đồng thuận" có tác dụng (mỏng):
+   test 26/11 trên 6 coin 12 tháng, 5m đổi màu khi cả 4 khung trên cùng màu: PF 1.08 sau phí taker, 1.26 nếu vào/thoát bằng lệnh chờ; ngược khung trên 0.62. Vẫn chỉ là ứng viên, chưa phải edge. */
+const TFV = { key: '', at: 0, rows: [], busy: false, tfs: ['5m', '15m', '1h', '4h', '1d'] };
+async function tfvLoad() {
+  if (TFV.busy || EMBED || st.market === 'demo' || document.hidden) return; const key = st.market + ':' + st.symbol;
+  if (key === TFV.key && Date.now() - TFV.at < 180000) return; TFV.busy = true; if (key !== TFV.key) TFV.rows = [];
+  const mk = st.market, sym = st.symbol, rows = [];
+  try { for (const tf of TFV.tfs) { try { await wlGate(); const j = await getK(mk, sym, tf, 300); if (mk !== st.market || sym !== st.symbol) return;
+        const bs = j.map(k => ({ time: k[0] / 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4] })); bs.pop(); if (bs.length >= 60) rows.push([tf, calcST(bs, 20, 3)[bs.length - 1].dir]); } catch (e) { if (typeof wlCheckHttp === 'function' && wlCheckHttp(e)) break; } }
+    TFV.key = key; TFV.at = Date.now(); TFV.rows = rows; indSig = ''; renderIndBar();
+  } finally { TFV.busy = false; }
+}
+const tfvOf = () => TFV.key === st.market + ':' + st.symbol ? TFV.rows : [];
 const VOTE = { key: '', list: [], up: 0, dn: 0 };
 function voteCalc() {
   const n = bars.length - 1; if (n < 210) { VOTE.key = ''; VOTE.list = []; VOTE.up = VOTE.dn = 0; return VOTE; }
@@ -1565,22 +1578,24 @@ function voteCalc() {
   VOTE.key = key; VOTE.list = L; VOTE.up = L.filter(x => x[1] > 0).length; VOTE.dn = L.filter(x => x[1] < 0).length; return VOTE;
 }
 function voteShow() {
-  const V = voteCalc(); if (!V.list.length) return;
-  const d = el('div', {}, `<b>⚖ Đếm phiếu · ${st.symbol} ${st.interval}</b> <small>(nến đã đóng · bấm để đóng)</small><br><b style="color:#ef5350">${V.dn} short</b> · <b style="color:#26a69a">${V.up} long</b> · ${V.list.length - V.up - V.dn} trung lập<br>` +
+  const V = voteCalc(), T = tfvOf(); if (!V.list.length && !T.length) return; const tu = T.filter(x => x[1] > 0).length, td = T.length - tu;
+  const d = el('div', {}, `<b>⚖ Đồng thuận · ${st.symbol}</b> <small>(nến đã đóng · bấm để đóng)</small><br>` + (T.length ? `<b>Theo khung</b> (Supertrend 20×3): ${T.map(x => `${x[0]} ${x[1] > 0 ? '<b style="color:#26a69a">↑</b>' : '<b style="color:#ef5350">↓</b>'}`).join(' · ')} → <b>${tu === T.length ? 'cả ' + T.length + ' khung LONG' : td === T.length ? 'cả ' + T.length + ' khung SHORT' : 'chưa đồng thuận (' + td + ' short · ' + tu + ' long)'}</b><br><small style="color:#8b949e">Thứ duy nhất có tác dụng trong các bài test đồng thuận, nhưng mỏng: 6 coin 12 tháng, vào khi 5m đổi màu lúc 4 khung trên cùng màu → PF 1.08 sau phí (1.26 nếu dùng lệnh chờ); đi ngược khung trên 0.62. Chưa đủ để gọi là lợi thế.</small><br>` : '') + `<b>Theo chỉ báo</b> · khung ${st.interval}: <b style="color:#ef5350">${V.dn} short</b> · <b style="color:#26a69a">${V.up} long</b> · ${V.list.length - V.up - V.dn} trung lập<br>` +
     V.list.map(x => `${x[1] > 0 ? '🟢 long' : x[1] < 0 ? '🔴 short' : '⚪ –'} · ${x[0]}`).join('<br>') +
-    '<br><small style="color:#8b949e">Chỉ là ảnh chụp bối cảnh, không phải tín hiệu vào lệnh. Các chỉ báo này cùng tính từ một chuỗi giá nên hay "đồng thuận" cùng lúc: test ETH 12 tháng, đủ 8/8 chiếm ~30% thời gian và vào theo nó không thắng nổi phí ở 1m / 5m / 15m; 1h hòa.</small>');
-  d.style.cssText = 'max-width:420px;white-space:normal;line-height:1.5'; d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), 30000);
+    '<br><small style="color:#8b949e">Đếm chỉ báo cùng một khung KHÔNG dự báo được chiều: chúng tính từ cùng một chuỗi giá nên hay cùng màu (đủ 8/8 chiếm ~30% thời gian); test ETH 12 tháng vào theo 8/8 không thắng nổi phí ở 1m / 5m / 15m, 1h hòa.</small>');
+  d.style.cssText = 'max-width:460px;white-space:normal;line-height:1.5'; d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), 45000);
 }
 let indSig = '';
 function setInd(k, v) { const g = st.sig; g[k] = v; const cb = document.querySelector(`#sigp [data-k="${k}"]`); if (cb) cb.checked = v; saveSettings(); recalcInd(true); const rb = $('#rsibtn'); if (rb) rb.classList.toggle('on', !!g.rsi); }
 function renderIndBar() {
   const g = st.sig, box = $('#indbar'); if (!box) return;
-  let V = VOTE; try { V = voteCalc(); } catch (e) {}
-  const sig = JSON.stringify([g.legend, INDS.map(([k, f]) => [g[k], f(g)]), st.mas, V.key && [V.up, V.dn]]); if (sig === indSig) return; indSig = sig;
+  let V = VOTE; try { V = voteCalc(); } catch (e) {} const T = tfvOf(); tfvLoad().catch(() => {});
+  const sig = JSON.stringify([g.legend, INDS.map(([k, f]) => [g[k], f(g)]), st.mas, V.key && [V.up, V.dn], T]); if (sig === indSig) return; indSig = sig;
   box.textContent = ''; if (!g.legend) return;
   for (const [k, f] of INDS) { const b = el('button', { textContent: f(g), title: 'Bấm để bật / tắt' }); if (!g[k]) b.className = 'off'; b.onclick = () => setInd(k, !g[k]); box.append(b); }
   for (const m of st.mas) { const b = el('button', { textContent: `${m.t} ${m.n} ×`, title: 'Bấm để bỏ' }); b.style.color = maColor(m); b.onclick = () => toggleMA(m.t, m.n); box.append(b); }
-  if (V.list.length) { const vb = el('button', { title: 'Đếm bao nhiêu chỉ báo đang nghiêng short / long trên khung này (nến đã đóng). Bấm để xem từng phiếu. Chỉ là bối cảnh, không phải tín hiệu vào lệnh.' }, `⚖ <b style="color:#ef5350">${V.dn} short</b> · <b style="color:#26a69a">${V.up} long</b>`); vb.onclick = voteShow; box.append(vb); }
+  if (V.list.length || T.length) { const tu = T.filter(x => x[1] > 0).length, all = T.length >= 3 && (tu === 0 || tu === T.length);
+    const vb = el('button', { title: 'Đồng thuận: Supertrend của 5m / 15m / 1h / 4h / 1D có cùng màu không, và bao nhiêu chỉ báo ở khung đang xem nghiêng short / long. Bấm để xem chi tiết + kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.' },
+      '⚖ ' + (T.length ? T.map(x => `<span style="color:${x[1] > 0 ? '#26a69a' : '#ef5350'}">${x[0]}${x[1] > 0 ? '↑' : '↓'}</span>`).join(' ') + (all ? ` <b style="color:${tu ? '#26a69a' : '#ef5350'}">ĐỒNG THUẬN ${tu ? 'LONG' : 'SHORT'}</b>` : '') + ' · ' : '') + `<small>chỉ báo ${V.dn}↓ ${V.up}↑</small>`); vb.onclick = voteShow; if (all) vb.style.borderColor = tu ? '#26a69a' : '#ef5350'; box.append(vb); }
   const gear = el('button', { textContent: '⚙ Cài đặt', title: 'Mở bảng cài đặt chỉ báo và cảnh báo' }); gear.onclick = () => { if ($('#sigp').hidden) $('#sigbtn').click(); }; box.append(gear);
 }
 
