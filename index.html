@@ -138,7 +138,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver">v47</span>
+  <span id="ver">v48</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -367,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v47', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v48', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -995,6 +995,18 @@ function jrBackfill(sym, mk, bs, off) {
     JR.list.push({ key, sym, mk, iv: st.interval, t0, up: P.e.up, lim: P.lim, sl: P.sl, tp: P.tp, tg0: P.tg0, R: P.R, tk: P.tk || 0, costR: planCostFor(P.lim, P.a, mk) / (P.R || 1), state: 'wait', at: Date.now(), bf: 1 }); ch = true; }
   if (ch) { JR.list.sort((a, b) => a.t0 - b.t0); for (const j of JR.list) if (!j.done && j.sym === sym && j.mk === mk && j.iv === st.interval) jrResolve(bs, off, j, cuts); jrSave(); }
 }
+/* v48: nến đang có trên chart chỉ ~1.000 nến 1m (≈ 4 phiên). Mỗi 6 giờ, khi đang ở chiêu ⭐, tải lùi thêm tới 8 trang nến (tới trước ngày chốt luật 2 ngày) rồi bù nhật ký trên cả đoạn đó
+   → nghỉ mở TDV 1–2 tuần vẫn không sót setup (giới hạn còn lại = độ dài nến 1m mà VNDirect còn giữ). */
+const JRD = { busy: false };
+async function jrDeep(sym, mk) {
+  if (JRD.busy || !isBest(sym) || mk !== BEST.market || Date.now() - (LS.get('tdv:jrdeep', 0) || 0) < 6 * 3600e3) return; JRD.busy = true;
+  try { const iv0 = st.interval, map = k => ({ time: k[0] / 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4] });
+    await wlGate(); let all = (await getK(mk, sym, iv0, SRC[mk].max || 1000)).map(map); if (all.length) all.pop();
+    for (let r = 0; r < 8 && all.length && all[0].time > JR_FREEZE - 2 * 86400; r++) { await wlGate();
+      const older = (await getK(mk, sym, iv0, SRC[mk].max || 1000, all[0].time * 1000 - 1)).map(map).filter(x => x.time < all[0].time); if (!older.length) break; all = older.concat(all); }
+    if (iv0 === st.interval && all.length > 200) { JRB.key = ''; jrBackfill(sym, mk, all, 0); JRB.key = ''; LS.set('tdv:jrdeep', Date.now()); D.jrdeep = all.length + ' nến từ ' + new Date(all[0].time * 1000).toLocaleDateString(); renderWlTab(); }
+  } catch (e) { D.err = 'bù nhật ký: ' + (e.message || e); } finally { JRD.busy = false; }
+}
 function jrStats(rows) {
   const c = rows.filter(j => j.state === 'tp' || j.state === 'sl'); let eq = 0, pk = 0, dd = 0, run = 0, worst = 0;
   for (const j of [...c].sort((a, b) => a.tx - b.tx)) { eq += j.r; pk = Math.max(pk, eq); dd = Math.min(dd, eq - pk); run = j.r < 0 ? run + 1 : 0; worst = Math.max(worst, run); }
@@ -1010,7 +1022,7 @@ function jrCsv() {
 function wlInfo(sym, mk, bs) {   // bs = closed bars
   const n = bs.length; if (n < 60) return null;
   const evs0 = calcMS(bs, st.sig.swing || 5), P = calcPlan(bs, evs0, st.sig.trailPad == null ? 0.2 : st.sig.trailPad);
-  try { const off0 = sym === st.symbol && mk === st.market && bs[0] === bars[0] ? TZ : 0; jrBackfill(sym, mk, bs, off0); jrTrack(sym, mk, bs, off0, P); } catch (e) { D.err = 'nhật ký: ' + (e.message || e); }
+  try { const off0 = sym === st.symbol && mk === st.market && bs[0] === bars[0] ? TZ : 0; jrBackfill(sym, mk, bs, off0); jrTrack(sym, mk, bs, off0, P); if (isBest(sym) && !!st.sig.htfBias === !!BEST.sig.htfBias && !!st.sig.luxConf === !!BEST.sig.luxConf) jrDeep(sym, mk); } catch (e) { D.err = 'nhật ký: ' + (e.message || e); }
   if (!P) return null;
   const T = LS.get(ptKeyFor(mk, sym, st.interval), null), V = planVerdict(T), last = bs[n - 1].close;
   return { sym, mk, kind: P.kind, state: P.state || null, up: P.e.up, lim: P.lim, sl: P.sl, tp: P.tp, R: P.R, a: P.a, left: P.left, price: last, ei: P.e.i, fi: P.fi, xi: P.xi, ci: n - 1, t: bs[n - 1].time, verdict: V, test: T, at: Date.now(), bias: biasOf(bs, evs0), ev: evs0.length ? { type: evs0[evs0.length - 1].type, up: evs0[evs0.length - 1].up, ago: n - 1 - evs0[evs0.length - 1].i } : null };
