@@ -67,6 +67,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #obhlog div{padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 #feedn{display:inline-block;min-width:16px;margin-left:5px;padding:0 4px;border-radius:8px;background:#da3633;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700}
 #feed{position:absolute;right:10px;top:8px;bottom:36px;z-index:9;width:min(370px,calc(100% - 20px));display:flex;flex-direction:column;background:#161b22f7;border:1px solid #30363d;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #000c}
+#acc{position:absolute;right:10px;top:8px;z-index:10;width:min(330px,calc(100% - 20px));background:#161b22f7;border:1px solid #30363d;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #000c;line-height:1.5}#acc .hd{padding:8px 10px 6px;border-bottom:1px solid #21262d}#acc .hd b{font-size:13px}#acc .hd .x{float:right;cursor:pointer;color:#8b949e;padding:0 4px}#acc .bd{padding:4px 12px 10px}#acc p{margin:8px 0}#acc .mu{color:#8b949e;font-size:11px}#acc .warn{color:#f2cc60}#acc button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px}#acc button.go{background:#fff;color:#1f2328;font-weight:600;width:100%;padding:8px}#acc button:disabled{opacity:.6}#acc .row{display:flex;gap:8px}
 #feed[hidden]{display:none}#feed .hd{padding:8px 10px 6px;border-bottom:1px solid #21262d}#feed .hd b{font-size:13px}#feed .hd .x{float:right;cursor:pointer;color:#8b949e;padding:0 4px}
 #feed .fl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#feed .fl button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:12px;padding:1px 9px;font-size:11px;cursor:pointer}#feed .fl button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
 #feed .ls{flex:1;overflow:auto;padding:4px 6px}#feed .ft{padding:5px 10px;border-top:1px solid #21262d;color:#8b949e;display:flex;justify-content:space-between}#feed .ft a{color:#58a6ff;cursor:pointer}
@@ -153,8 +154,9 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v53</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v54</span>
   <span class="sep"></span>
+  <button class="btn" id="accbtn">👤 Đăng nhập</button>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
   <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
@@ -172,6 +174,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <div id="wltab" hidden></div>
     <div id="cat" hidden></div>
     <div id="feed" hidden></div>
+    <div id="acc" hidden></div>
     <div id="hint" hidden></div>
     <div id="ivbox" hidden></div>
     <div id="cd" hidden></div>
@@ -383,7 +386,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v53', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v54', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1465,10 +1468,10 @@ function catInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v54 · 👤 Đăng nhập (tuỳ chọn, góc trên bên phải): đăng nhập Google để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ tự đồng bộ sang máy khác. Không đăng nhập vẫn dùng như cũ.',
   'v53 · 📥 Tín hiệu mới: danh sách tín hiệu tách khỏi bảng cài đặt, có số chưa đọc, lọc theo loại, bấm để mở đúng mã + khung. Nút cài đặt cũ đổi tên thành 🔔 Cài đặt tín hiệu.',
   'v52 · 📚 Danh mục (cạnh ô mã): mọi mã xem được, chia nhóm Crypto / ETF & chỉ số / Cổ phiếu Mỹ / châu Á / Hàng hoá / Forex / Phái sinh VN, có tìm theo tên.',
   'v51 · Gõ sai mã không còn làm trống chart: TDV quay về mã đang xem và gợi ý mã gần giống. US30 đã gỡ (mã DIAUSDT trên Binance là coin DIA, không phải Dow Jones).',
-  'v46–48 · Điểm vào chỉ hiện ở mã có test ĐẠT (hiện chỉ VN30F1M 1m), mã khác hiện "Bối cảnh"; nhật ký chiêu ⭐ tự bù setup từ 30/11.',
 ];
 function showNews(force) {
   if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
@@ -2375,6 +2378,138 @@ window.__tdv = { aplusCheck, luxRange, APLUS, planFor, JR, jrTrack, jrStats, WL,
 load(); loadSymbols();
 try { catInit(); } catch (e) {}
 try { feedInit(); } catch (e) {}
+/* v54: 👤 ĐĂNG NHẬP GOOGLE (tuỳ chọn) + ĐỒNG BỘ. Không đăng nhập thì không tải thư viện nào, TDV chạy y như cũ.
+   Đồng bộ: hình vẽ từng mã (tdv:d:*), cài đặt + mã yêu thích (bỏ mã/khung/nguồn đang xem), nhật ký chiêu ⭐, cảnh báo nền. KHÔNG gửi token Telegram.
+   Firestore: users/{uid}/kv/{khoá} = {k, v, t (giờ máy lúc sửa), s (giờ máy chủ)}. Hai máy sửa cùng một khoá: bản sửa sau thắng. Lần đầu đăng nhập trên một máy: hình vẽ + nhật ký được GỘP, không ghi đè. */
+const SYNC = { cfg: { apiKey: 'AIzaSyDbbvJVLdByt1lWqbyEsq0GyzptlKyV640', authDomain: 'tdv-chart.firebaseapp.com', projectId: 'tdv-chart', storageBucket: 'tdv-chart.firebasestorage.app', messagingSenderId: '460348220732', appId: '1:460348220732:web:13cd7b538b0eb061d42a39' },
+  on: false, user: null, col: null, m: LS.get('tdvsync:m', {}), since: LS.get('tdvsync:since', 0) || 0, state: '', err: '', at: 0, unsub: null, pushAt: {}, p: null, ready: false, busy: false };
+const syncKey = k => k === 'tdv:settings' || k === 'tdv:journal' || k === 'tdv:arules' || (k.startsWith('tdv:d:') && !k.startsWith('tdv:d:demo:'));
+const syncHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; };
+const SYNCLOCAL = ['symbol', 'interval', 'market'];   // mỗi máy tự giữ: đang xem mã gì, khung gì, nguồn nào
+function syncVal(k) {
+  let v; try { v = localStorage.getItem(k); } catch (e) { return null; } if (v == null) return null;
+  if (k !== 'tdv:settings') return v;
+  try { const o = JSON.parse(v), out = {}; for (const key of Object.keys(o).sort()) if (!SYNCLOCAL.includes(key)) out[key] = o[key]; return JSON.stringify(out); } catch (e) { return null; }
+}
+const syncEnt = k => SYNC.m[k] || (SYNC.m[k] = [0, '', 0, '']);   // [giờ sửa, hash đã đồng bộ, đang chờ gửi, hash đang chờ]
+const syncSaveM = () => LS.set('tdvsync:m', SYNC.m);
+function syncDetect() {
+  const now = Date.now(); let ch = false;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!syncKey(k)) continue; const v = syncVal(k); if (v == null) continue;
+    const h = syncHash(v), e = syncEnt(k);
+    if (h === e[1]) { if (e[2]) { e[2] = 0; e[3] = ''; ch = true; } }
+    else if (h !== e[3]) { if (!e[1] && (v === '[]' || v === '{}')) continue; e[0] = now; e[2] = 1; e[3] = h; ch = true; } } } catch (e) {}
+  if (ch) syncSaveM();
+}
+function syncPush(force) {
+  if (!SYNC.ready || !SYNC.col) return; const now = Date.now();
+  for (const k of Object.keys(SYNC.m)) { const e = SYNC.m[k]; if (!e[2]) continue; if (!force && now - (SYNC.pushAt[k] || 0) < 15000) continue;
+    const v = syncVal(k); if (v == null) continue; if (v.length > 900000) { SYNC.err = 'Mục ' + k.replace('tdv:', '') + ' quá lớn, chưa đồng bộ được'; continue; }
+    const h = syncHash(v); SYNC.pushAt[k] = now; SYNC.state = 'sync'; syncPaint();
+    SYNC.col.doc(encodeURIComponent(k)).set({ k, v, t: e[0] || now, s: firebase.firestore.FieldValue.serverTimestamp() })
+      .then(() => { const x = syncEnt(k); x[1] = h; if (x[3] === h) { x[2] = 0; x[3] = ''; } syncSaveM(); SYNC.err = ''; SYNC.at = Date.now(); syncIdle(); })
+      .catch(err => { SYNC.err = syncMsg(err); SYNC.state = 'err'; syncPaint(); }); }
+}
+const syncIdle = () => { SYNC.state = Object.values(SYNC.m).some(e => e[2]) ? 'sync' : 'ok'; syncPaint(); };
+function syncMsg(e) { const c = e && e.code || '';
+  return c === 'auth/popup-blocked' ? 'Trình duyệt chặn cửa sổ đăng nhập — bấm lại lần nữa' : c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? 'Bạn đã đóng cửa sổ đăng nhập'
+    : c === 'auth/unauthorized-domain' ? 'Địa chỉ này chưa được phép đăng nhập' : c === 'permission-denied' ? 'Máy chủ từ chối (permission-denied)' : c === 'resource-exhausted' ? 'Hết lượt đồng bộ hôm nay, mai tự chạy lại'
+    : c === 'unavailable' || c === 'auth/network-request-failed' ? 'Mất mạng, sẽ tự thử lại' : String(e && e.message || e).slice(0, 140); }
+function syncWrite(k, v) {   // ghi bản từ máy chủ xuống máy này + cập nhật ngay phần đang hiển thị
+  let out = v;
+  if (k === 'tdv:settings') { let r, cur; try { r = JSON.parse(v); } catch (e) { return false; } cur = LS.get(k, {});
+    const merged = Object.assign({}, r); for (const key of SYNCLOCAL) if (cur[key] !== undefined) merged[key] = cur[key]; out = JSON.stringify(merged);
+    for (const key of Object.keys(r)) if (!['sig', 'favs', 'mas'].includes(key)) st[key] = r[key]; }
+  else { try { JSON.parse(v); } catch (e) { return false; } }
+  try { localStorage.setItem(k, out); } catch (e) { storageOK = false; return false; }
+  try {
+    if (k === 'tdv:journal') { const a = LS.get(k, []); if (Array.isArray(a)) JR.list = a; }
+    else if (k === 'tdv:arules') { if (window.tdvARreload) window.tdvARreload(); }
+    else { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: out })); if (k === 'tdv:settings') renderFavs(); }
+  } catch (e) {}
+  return true;
+}
+function syncApply(d, force) {
+  const k = d && d.k; if (!k || !syncKey(k) || typeof d.v !== 'string') return; const cur = syncVal(k), h = syncHash(d.v), e = syncEnt(k);
+  if (cur != null && syncHash(cur) === h) { e[1] = h; e[2] = 0; e[3] = ''; return; }
+  if (!force && e[2] && e[0] >= (d.t || 0)) return;             // máy này sửa sau → giữ bản ở đây, lát nữa gửi lên
+  if (syncWrite(k, d.v)) { e[0] = d.t || Date.now(); e[1] = h; e[2] = 0; e[3] = ''; }
+}
+function syncMergeFirst(d) {   // lần đầu đăng nhập trên máy này: không để mất gì ở cả hai phía
+  const k = d.k, cur = syncVal(k); if (cur == null || cur === '[]' || cur === '{}') return syncApply(d, true);
+  if (syncHash(cur) === syncHash(d.v)) return syncApply(d, true);
+  if (k === 'tdv:journal' || k.startsWith('tdv:d:')) { let a, b; try { a = JSON.parse(cur); b = JSON.parse(d.v); } catch (e) { return; } if (!Array.isArray(a) || !Array.isArray(b)) return syncApply(d, true);
+    const seen = new Set(a.map(x => JSON.stringify(x))); let out = a.concat(b.filter(x => !seen.has(JSON.stringify(x)))); if (k === 'tdv:journal') out = out.slice(-2000);
+    const e = syncEnt(k); e[1] = syncHash(d.v); syncWrite(k, JSON.stringify(out)); return; }   // khác bản máy chủ → syncDetect sẽ đánh dấu và gửi bản gộp lên
+  syncApply(d, true);
+}
+const syncSeen = snap => { let mx = SYNC.since; snap.forEach(doc => { const s = doc.get('s'); if (s && s.toMillis && s.toMillis() > mx) mx = s.toMillis(); }); if (mx > SYNC.since) { SYNC.since = mx; LS.set('tdvsync:since', mx); } };
+function syncListen() {
+  if (SYNC.unsub) SYNC.unsub();
+  SYNC.unsub = SYNC.col.where('s', '>', new Date(SYNC.since)).onSnapshot(snap => {
+    syncDetect(); let n = 0;
+    snap.docChanges().forEach(c => { if (c.type === 'removed' || c.doc.metadata.hasPendingWrites) return; syncApply(c.doc.data()); n++; });
+    if (!snap.metadata.hasPendingWrites) syncSeen(snap); if (n) { syncSaveM(); SYNC.at = Date.now(); } syncIdle();
+  }, err => { SYNC.err = syncMsg(err); SYNC.state = 'err'; syncPaint(); });
+}
+async function syncStart(u) {
+  SYNC.col = firebase.firestore().collection('users').doc(u.uid).collection('kv'); SYNC.state = 'sync'; SYNC.err = ''; syncPaint();
+  try {
+    if (LS.get('tdvsync:uid', '') !== u.uid) {
+      SYNC.m = {}; SYNC.since = 0; const snap = await SYNC.col.get(); snap.forEach(doc => syncMergeFirst(doc.data())); syncSeen(snap);
+      LS.set('tdvsync:uid', u.uid); LS.set('tdvsync:since', SYNC.since); syncSaveM();
+    }
+    SYNC.ready = true; syncDetect(); syncPush(true); syncListen(); SYNC.at = Date.now(); syncIdle();
+  } catch (e) { SYNC.err = syncMsg(e); SYNC.state = 'err'; syncPaint(); }
+}
+function syncUser(u) {
+  SYNC.user = u || null; SYNC.busy = false;
+  if (u) { SYNC.on = true; LS.set('tdvsync:on', 1); syncStart(u); }
+  else { if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; } SYNC.ready = false; SYNC.col = null; SYNC.on = false; SYNC.state = ''; try { localStorage.removeItem('tdvsync:on'); } catch (e) {} syncPaint(); }
+}
+function syncLoad() {
+  if (SYNC.p) return SYNC.p; const base = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+  const one = n => new Promise((ok, no) => { const s = el('script', { src: base + n + '-compat.js' }); s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện đăng nhập (mạng chặn gstatic.com?)')); document.head.append(s); });
+  return SYNC.p = one('app').then(() => Promise.all([one('auth'), one('firestore')])).then(() => { firebase.initializeApp(SYNC.cfg); firebase.auth().onAuthStateChanged(syncUser); })
+    .catch(e => { SYNC.p = null; throw e; });
+}
+async function syncLogin() {
+  SYNC.busy = true; SYNC.err = ''; syncPaint();
+  try { await syncLoad(); await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (e) { SYNC.busy = false; SYNC.err = syncMsg(e); syncPaint(); }
+}
+function syncPaint() {
+  const btn = $('#accbtn'), box = $('#acc'); if (!btn || !box) return; const u = SYNC.user;
+  btn.textContent = u ? (SYNC.state === 'err' ? '⚠ ' : SYNC.state === 'sync' ? '⟳ ' : '☁ ') + (u.displayName || u.email || 'Tài khoản').split(' ').slice(-1)[0] : '👤 Đăng nhập';
+  btn.title = u ? 'Đang đăng nhập: ' + (u.email || '') + ' — hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu tự đồng bộ giữa các máy' : 'Tuỳ chọn: đăng nhập Google để hình vẽ, mã yêu thích, cài đặt đi theo bạn sang máy khác. Không đăng nhập vẫn dùng như cũ.';
+  if (box.hidden) return; box.textContent = '';
+  const hd = el('div', { className: 'hd' }); hd.append(el('b', { textContent: u ? 'Tài khoản' : 'Đăng nhập (tuỳ chọn)' }), el('span', { className: 'x', textContent: '✕', onclick: () => { box.hidden = true; btn.classList.remove('on'); } })); box.append(hd);
+  const bd = el('div', { className: 'bd' }); box.append(bd);
+  if (!u) {
+    bd.append(el('p', { textContent: 'Đăng nhập để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ và cảnh báo nền đi theo bạn sang máy khác, đổi máy không mất.' }),
+      el('p', { className: 'mu', textContent: 'Không đăng nhập thì TDV vẫn chạy y như cũ, dữ liệu nằm trên máy này.' }));
+    bd.append(el('button', { className: 'go', textContent: SYNC.busy ? 'Đang mở cửa sổ Google…' : 'Đăng nhập bằng Google', disabled: SYNC.busy, onclick: syncLogin }));
+    if (/FBAN|FBAV|FB_IAB|Zalo|Instagram|Line\//i.test(navigator.userAgent)) bd.append(el('p', { className: 'warn', textContent: 'Bạn đang mở trong Facebook / Zalo: Google không cho đăng nhập ở đây. Bấm ⋯ → "Mở bằng trình duyệt" (Chrome / Safari) rồi đăng nhập.' }));
+    bd.append(el('p', { className: 'mu', textContent: 'TDV chỉ dùng tài khoản Google để nhận ra bạn. Token Telegram không được gửi lên; mỗi người chỉ đọc được dữ liệu của chính mình.' }));
+  } else {
+    const n = Object.keys(SYNC.m).filter(k => SYNC.m[k][1]).length, wait = Object.values(SYNC.m).filter(e => e[2]).length;
+    bd.append(el('p', {}, '<b></b><br><span class="mu"></span>')); bd.querySelector('b').textContent = u.displayName || 'Tài khoản Google'; bd.querySelector('span').textContent = u.email || '';
+    bd.append(el('p', { textContent: SYNC.state === 'err' ? '⚠ Chưa đồng bộ được' : wait ? '⟳ Đang gửi ' + wait + ' mục…' : '☁ Đã đồng bộ ' + n + ' mục' + (SYNC.at ? ' · ' + new Date(SYNC.at).toLocaleTimeString().slice(0, 5) : '') }));
+    bd.append(el('p', { className: 'mu', textContent: 'Gồm: hình vẽ từng mã, mã yêu thích, cài đặt, nhật ký chiêu ⭐, cảnh báo nền. Mở TDV ở máy khác, đăng nhập cùng tài khoản là thấy.' }));
+    const row = el('div', { className: 'row' }); row.append(el('button', { textContent: 'Đồng bộ ngay', onclick: () => { syncDetect(); syncPush(true); syncIdle(); } }),
+      el('button', { textContent: 'Đăng xuất', onclick: () => firebase.auth().signOut() })); bd.append(row);
+    bd.append(el('p', { className: 'mu', textContent: 'Đăng xuất: dữ liệu vẫn ở lại máy này, chỉ ngừng đồng bộ.' }));
+  }
+  if (SYNC.err) bd.append(el('p', { className: 'warn', textContent: SYNC.err }));
+}
+function syncInit() {
+  const btn = $('#accbtn'), box = $('#acc'); if (!btn || !box || EMBED) { if (btn) btn.hidden = true; return; }
+  btn.onclick = () => { box.hidden = !box.hidden; btn.classList.toggle('on', !box.hidden); syncPaint(); if (!box.hidden) syncLoad().catch(e => { SYNC.err = syncMsg(e); syncPaint(); }); };
+  if (LS.get('tdvsync:on', 0)) { SYNC.on = true; syncLoad().catch(() => {}); }
+  setInterval(() => { if (!SYNC.on) return; syncDetect(); syncPush(); }, 5000);
+  document.addEventListener('visibilitychange', () => { if (SYNC.on && document.hidden) { syncDetect(); syncPush(true); } });
+  syncPaint();
+}
+try { syncInit(); } catch (e) {}
 try { const vEl = $('#ver'); if (vEl) vEl.onclick = () => showNews(true); if (!EMBED) setTimeout(() => showNews(false), 2500); } catch (e) {}
 requestAnimationFrame(frame);
 /* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
@@ -2425,6 +2560,7 @@ function arInit(){
     try{ for(var i=0;i<rules.length;i++){ try{ await check(rules[i]); }catch(e){ rules[i].err=String(e&&e.message||e).slice(0,120); if(typeof wlCheckHttp==='function' && wlCheckHttp(e)) break; } } }
     finally{ busy=false; if(box.style.display==='flex') render(); } }
   window.tdvAlertRules=function(){ return rules; }; window.tdvAlertTick=tick;
+  window.tdvARreload=function(){ rules=LS.get(KEY,[]); if(!Array.isArray(rules)) rules=[]; render(); };
   render(); setInterval(tick,15000); setTimeout(tick,4000);
 
 }
