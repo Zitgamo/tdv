@@ -77,7 +77,8 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #feed .tag{font-size:10px;padding:0 6px;border-radius:8px;background:#21262d;color:#c9d1d9;white-space:nowrap}#feed .tag.setup{background:#3d2e00;color:#f2cc60}#feed .tag.up{background:#033a16;color:#56d364}#feed .tag.dn{background:#490202;color:#ff7b72}
 #feed .r2{margin-top:3px;color:#c9d1d9;line-height:1.4;word-break:break-word}#feed .r2 small{color:#8b949e}#feed .day{margin:8px 2px 2px;color:#8b949e;font-size:11px;text-transform:uppercase;letter-spacing:.04em}#feed .empty{padding:24px 10px;text-align:center;color:#8b949e;line-height:1.6}
 #toasts{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-#toasts div{background:#161b22;border:1px solid #2b4a78;border-radius:6px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 14px #0008;max-width:360px}
+#toasts div{background:#161b22;border:1px solid #2b4a78;border-radius:6px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 14px #0008;max-width:360px;animation:tin .25s ease-out}
+#toasts div.sg{border-left:4px solid #6e7681;font-weight:600}#toasts div.sg.up{border-left-color:#3fb950}#toasts div.sg.dn{border-left-color:#f85149}@keyframes tin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#toasts div{animation:none}}
 #indbar{position:absolute;left:10px;top:28px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:62%;font-size:11px}
 #indbar button{background:#161b22cc;border:1px solid var(--line);border-radius:4px;padding:1px 6px;cursor:pointer;color:var(--txt);font:inherit;line-height:1.5}
 #indbar button.off{color:#586069;border-color:#1b2028;text-decoration:line-through}
@@ -158,7 +159,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v57</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v58</span>
   <span class="sep"></span>
   <button class="btn" id="accbtn">👤 Đăng nhập</button>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
@@ -390,7 +391,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v57', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v58', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1073,7 +1074,7 @@ function biasOf(bs, evs) {   // → [[khung, 1/-1/0], …]: khung đang xem (chi
   if (H) H.tfs.forEach((tf, q) => out.push([tf, H.per[q][bs.length - 1]]));
   return out;
 }
-const biasHtml = b => (b || []).map(([tf, v]) => `${tf} ${v > 0 ? '<span class="ok">↑</span>' : v < 0 ? '<span class="bad">↓</span>' : '–'}`).join(' · ');
+const biasHtml = b => (b || []).map(([tf, v]) => `${tf} ${v > 0 ? '<span class="ok">▲</span>' : v < 0 ? '<span class="bad">▼</span>' : '–'}`).join(' · ');
 const isBest = sym => sym === BEST.symbol && st.interval === BEST.interval;   // chiêu ⭐: mã + khung đã test tay (30/11: 73 lệnh, PF 1.68 — chưa đủ 100 lệnh, đang chạy nhật ký)
 const wlOK = r => !!(r && ((r.verdict && r.verdict.cls === 'ok') || st.sig.aSetupBad || isBest(r.sym)));
 function wlDist(r) { if (!r || r.kind !== 'setup') return null; const d = r.up ? 1 : -1; return r.state === 'wait' ? (r.price - r.lim) * d / (r.a || 1) : r.state === 'filled' ? (r.price - r.lim) * d / (r.R || 1) : null; }
@@ -1167,12 +1168,11 @@ function updatePlan() {
   let h = `<b>Kế hoạch vào lệnh</b> · ${st.symbol} ${st.interval} · ATR ${fmt(P.a)}<br>`;
   const Vsym = planVerdict(LS.get(ptKey(), null)), okSym = Vsym.cls === 'ok' || g.aSetupBad || isBest(st.symbol); PLAN.ok = okSym;
   ctx: { if (!okSym) {
-    h = `<b>Bối cảnh</b> · ${st.symbol} ${st.interval} · ATR ${fmt(P.a)}<br>Bias: ${biasHtml(biasOf(closed, msEv))}<br>` +
-      `Cấu trúc gần nhất: ${e.type} <span class="${up ? 'ok' : 'bad'}">${dirTxt}</span> lúc ${tm(e.i)} (phá ${fmt(e.p)}).<br>` +
-      `<small>Chiêu quét → CHoCH → limit 2R ${Vsym.cls === 'bad' ? '<span class="bad">KHÔNG có lợi thế trên mã này</span>' : 'chưa đạt test trên mã này'} → TDV không hiện điểm vào ở đây (chiêu này hiện chỉ đạt test trên VN30F1M 1m). Muốn xem vẫn hiện: Cài đặt → "hiện điểm vào… cả trên mã CHƯA ĐẠT test".</small>`;
+    h = `<span class="pill ${up ? 'obuy' : 'osell'}">${up ? '▲' : '▼'} ${e.type} ${dirTxt}</span><span class="pill s-no">BỐI CẢNH</span> <span class="mu">${st.symbol} ${st.interval} · ATR ${fmt(P.a)} · phá ${fmt(e.p)} lúc ${tm(e.i)}</span><br>Bias: ${biasHtml(biasOf(closed, msEv))}<br>` +
+      `<small>Chiêu quét → CHoCH → limit 2R ${Vsym.cls === 'bad' ? '<span class="warn">KHÔNG có lợi thế trên mã này</span>' : 'chưa đạt test trên mã này'} → TDV không hiện điểm vào ở đây (chiêu này hiện chỉ đạt test trên VN30F1M 1m). Muốn xem vẫn hiện: Cài đặt → "hiện điểm vào… cả trên mã CHƯA ĐẠT test".</small>`;
     break ctx; }
   // v29: checklist 5 bước (hình SMC setup): ① quét thanh khoản ② CHoCH ③ xung lực ④ hồi về mức phá (limit) ⑤ TP ≥ 2R
-  const dirH = `<span class="${up ? 'up' : 'dn'}">${dirTxt}</span>`, SS = [];
+  const dirH = `<span class="${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${dirTxt}</span>`, SS = [];
   const mk = (n, st2, txt) => { SS.push([n, st2, txt]); return `<span class="${st2 === 'ok' ? 'done' : st2 === 'bad' ? 'warn' : 'mu'}">${n}${st2 === 'ok' ? '✓' : st2 === 'bad' ? '✗' : '⏳'}</span> ${txt}`; };
   const isSetup = P.kind === 'setup', lowW = up ? 'đáy' : 'đỉnh';
   let imp = null; if (isSetup) { imp = closed[e.i][up ? 'high' : 'low']; const end = P.fi >= 0 ? P.fi : closed.length; for (let q = e.i + 1; q < end; q++) imp = up ? Math.max(imp, closed[q].high) : Math.min(imp, closed[q].low); }
@@ -1182,7 +1182,7 @@ function updatePlan() {
     isSetup ? mk('③', 'ok', `Xung lực: ${up ? 'đỉnh' : 'đáy'} ${fmt(imp)} (cách mức phá ${(Math.abs(imp - P.lim) / (P.a || 1)).toFixed(1)} ATR)`) : mk('③', '', 'Xung lực: –'),
     isSetup ? mk('④', P.state === 'wait' ? '' : ['filled', 'tp', 'sl'].includes(P.state) ? 'ok' : 'bad', P.state === 'wait' ? `Chờ giá hồi về mức phá ${fmt(P.lim)} (limit, còn ${P.left} nến)` : ['filled', 'tp', 'sl'].includes(P.state) ? `Đã hồi về, khớp ${tm(P.fi)}` : 'Không hồi về → bỏ') : mk('④', '', 'Hồi về mức phá: –'),
     isSetup ? mk('⑤', 'ok', `SL ${fmt(P.sl)} (sau ${lowW} quét) · TP ${fmt(P.tp)} = 2R`) : mk('⑤', '', 'R:R ≥ 2: –')];
-  if (htfOn()) { const H = htfBias(closed, st.interval), L = closed.length - 1, w = v => v > 0 ? '<span class="up">TĂNG</span>' : v < 0 ? '<span class="dn">GIẢM</span>' : '–';
+  if (htfOn()) { const H = htfBias(closed, st.interval), L = closed.length - 1, w = v => v > 0 ? '<span class="up">▲ TĂNG</span>' : v < 0 ? '<span class="dn">▼ GIẢM</span>' : '–';
     if (H) h += `Bias khung lớn: ${H.tfs.map((tf, q) => tf + ' ' + w(H.per[q][L])).join(' · ')}${H.all[L] ? '' : ' <small>(lệch nhau → không vào setup mới)</small>'}<br>`; }
   const hHead = h; h = '';
   if (P.kind === 'bias') {
@@ -1213,7 +1213,7 @@ function updatePlan() {
   if (okSym) {
     const stt = !isSetup ? ['no', 'KHÔNG VÀO'] : P.state === 'wait' ? ['wait', `CHỜ KHỚP · còn ${P.left} nến`] : P.state === 'filled' ? ['hold', 'ĐANG GIỮ LỆNH'] : P.state === 'tp' ? ['win', 'CHẠM TP · +2R'] : P.state === 'sl' ? ['loss', 'DÍNH SL · −1R'] : P.state === 'ran' ? ['no', 'LỠ · KHÔNG ĐUỔI'] : ['no', 'HỦY LỆNH CHỜ'];
     const live = isSetup && (P.state === 'wait' || P.state === 'filled');
-    let c = `<span class="pill ${isSetup ? (up ? 'buy' : 'sell') : (up ? 'obuy' : 'osell')}">${isSetup ? side : e.type + ' ' + dirTxt}</span><span class="pill s-${stt[0]}">${stt[1]}</span> <span class="mu">${st.symbol} ${st.interval} · ATR ${fmt(P.a)}</span><br>`;
+    let c = `<span class="pill ${isSetup ? (up ? 'buy' : 'sell') : (up ? 'obuy' : 'osell')}">${up ? '▲' : '▼'} ${isSetup ? side : e.type + ' ' + dirTxt}</span><span class="pill s-${stt[0]}">${stt[1]}</span> <span class="mu">${st.symbol} ${st.interval} · ATR ${fmt(P.a)}</span><br>`;
     c += hHead.split('<br>').slice(1).join('<br>');   // dòng bias khung lớn (nếu bật)
     c += `<span class="steps">${SS.map(x => `<span class="${x[1] === 'ok' ? 'done' : x[1] === 'bad' ? 'warn' : 'mu'}">${x[0]}${x[1] === 'ok' ? '✓' : x[1] === 'bad' ? '✗' : '⏳'}</span>`).join(' ')}</span> <span class="mu">quét · CHoCH · xung lực · hồi về · 2R</span><br>`;
     if (isSetup) c += `<span class="lv${live ? '' : ' old'}"><span class="e">${live && P.state === 'wait' ? side + ' LIMIT' : 'Vào'} ${fmt(P.lim)}</span><span class="sl">SL ${fmt(P.sl)}</span><span class="tp">TP ${fmt(P.tp)}</span></span>` + (P.state === 'wait' && P.dist > 1 ? ` <span class="warn">đừng đuổi — chỉ để limit</span>` : '') + '<br>';
@@ -1486,7 +1486,7 @@ function catInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
-  'v57 · Bảng "Kế hoạch vào lệnh" gọn và rõ hơn: nhãn SELL đỏ / BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP. Xanh / đỏ giờ chỉ còn nghĩa là chiều lệnh; bước đã xong là tick trắng. Bấm "Chi tiết" để xem đầy đủ như cũ.',
+  'v58 · Giao diện rõ hơn theo góp ý nhóm: bảng "Kế hoạch vào lệnh" có nhãn ▼ SELL đỏ / ▲ BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP; xanh / đỏ chỉ còn nghĩa là chiều lệnh, luôn kèm mũi tên; thông báo tín hiệu có vạch màu theo chiều. Bấm "Chi tiết" để xem đầy đủ như cũ.',
   'v56 · ⚖ Đồng thuận (hàng nút chỉ báo trên chart): Supertrend của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không + đếm chỉ báo short / long ở khung đang xem. Bấm để xem chi tiết và kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.',
   'v54 · 👤 Đăng nhập (tuỳ chọn, góc trên bên phải): đăng nhập Google để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ tự đồng bộ sang máy khác. Không đăng nhập vẫn dùng như cũ.',
   'v53 · 📥 Tín hiệu mới: danh sách tín hiệu tách khỏi bảng cài đặt, có số chưa đọc, lọc theo loại, bấm để mở đúng mã + khung. Nút cài đặt cũ đổi tên thành 🔔 Cài đặt tín hiệu.',
@@ -1496,8 +1496,8 @@ function showNews(force) {
   const d = el('div', { innerHTML: '<b>Có gì mới · ' + D.ver + '</b> <small>(bấm để đóng)</small><br>' + WHATSNEW.map(x => '• ' + x).join('<br>') }); d.style.cssText = 'max-width:560px;white-space:normal;line-height:1.45';
   d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), 60000);
 }
-function toast(msg, sym) {
-  const d = el('div', { textContent: msg }); d.onclick = () => { d.remove(); if (sym && sym !== st.symbol) setSymbol(sym); };
+function toast(msg, sym, up) {
+  const d = el('div', { textContent: msg }); if (up === true || up === false) d.className = up ? 'sg up' : 'sg dn'; d.onclick = () => { d.remove(); if (sym && sym !== st.symbol) setSymbol(sym); };
   $('#toasts').append(d); setTimeout(() => d.remove(), 15000);
 }
 async function tgSend(text) {
@@ -1559,7 +1559,7 @@ function fireRaw(o) {
   const muted = g.chopMute && o.chop && !['SESS', 'LINE', 'OBH1', 'XAU1'].includes(o.type);
   sigLog.unshift({ msg: (muted ? '🔇 ' : '') + msg, sym: o.sym, at: Date.now(), type: o.type, up: o.type === 'SESS' ? null : !!o.up, tf: o.tf || st.interval, price: o.price, text: o.text || '', mu: muted ? 1 : 0 }); sigLog = sigLog.slice(0, 200); LS.set('tdv:siglog', sigLog); renderLog();
   if (muted) return;
-  toast(msg, o.sym);
+  toast(msg, o.sym, o.type === 'SESS' ? null : !!o.up);
   if (g.sound) beep(o.up);
   try { if (g.desk && window.Notification && Notification.permission === 'granted') new Notification('TDV', { body: msg }); } catch (e) {}
   if (g.tg) tgSend(msg).then(err => { if (err) { D.err = 'telegram: ' + err; toast('Telegram lỗi: ' + err); } });
