@@ -138,7 +138,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver">v45</span>
+  <span id="ver">v46</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -212,7 +212,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <label><input type="checkbox" data-k="scan"> Quét cả danh sách nhanh (watchlist)</label>
     <label><input type="checkbox" data-k="aAplus"> 🅰️+ SHORT (khung 1m): gãy sóng 1m ở nửa trên biên + giá trên EQ 5m & 15m + sóng 5m đang lên + nến ngày dưới EMA50 (⭐ khi sóng 1h đang hồi lên)</label>
     <label><input type="checkbox" data-k="aSetup"> Watchlist: báo khi có setup mới / sắp khớp / khớp / hủy</label>
-    <label><input type="checkbox" data-k="aSetupBad"> …kể cả mã đã test KHÔNG có lợi thế</label>
+    <label><input type="checkbox" data-k="aSetupBad"> …hiện điểm vào và báo cả trên mã CHƯA ĐẠT test (chưa test / không có lợi thế)</label>
     <label><input type="checkbox" data-k="aWl"> Watchlist: báo cả BOS / CHoCH / Supertrend (nhiều, dễ nhiễu)</label>
     <label><input type="checkbox" data-k="wlSort"> Sắp xếp watchlist theo độ gần điểm vào</label>
     <div class="note">Báo theo khung đang xem. Tab này phải mở thì mới báo. Watchlist quét mỗi khi nến đóng (1 luồng, mỗi request cách ≥ 3.3 giây, tối đa 15 mã mỗi lượt, dư thì quay vòng) và cập nhật giá mỗi 15 giây để sắp xếp. "Sắp khớp" = giá cách LIMIT ≤ 0.3 ATR. Gặp HTTP 418/429 → tự dừng quét 10 phút.</div>
@@ -367,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v45', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v46', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -997,23 +997,34 @@ function jrCsv() {
 }
 function wlInfo(sym, mk, bs) {   // bs = closed bars
   const n = bs.length; if (n < 60) return null;
-  const P = calcPlan(bs, calcMS(bs, st.sig.swing || 5), st.sig.trailPad == null ? 0.2 : st.sig.trailPad);
+  const evs0 = calcMS(bs, st.sig.swing || 5), P = calcPlan(bs, evs0, st.sig.trailPad == null ? 0.2 : st.sig.trailPad);
   try { jrTrack(sym, mk, bs, sym === st.symbol && mk === st.market && bs[0] === bars[0] ? TZ : 0, P); } catch (e) { D.err = 'nhật ký: ' + (e.message || e); }
   if (!P) return null;
   const T = LS.get(ptKeyFor(mk, sym, st.interval), null), V = planVerdict(T), last = bs[n - 1].close;
-  return { sym, mk, kind: P.kind, state: P.state || null, up: P.e.up, lim: P.lim, sl: P.sl, tp: P.tp, R: P.R, a: P.a, left: P.left, price: last, ei: P.e.i, fi: P.fi, xi: P.xi, ci: n - 1, t: bs[n - 1].time, verdict: V, test: T, at: Date.now() };
+  return { sym, mk, kind: P.kind, state: P.state || null, up: P.e.up, lim: P.lim, sl: P.sl, tp: P.tp, R: P.R, a: P.a, left: P.left, price: last, ei: P.e.i, fi: P.fi, xi: P.xi, ci: n - 1, t: bs[n - 1].time, verdict: V, test: T, at: Date.now(), bias: biasOf(bs, evs0), ev: evs0.length ? { type: evs0[evs0.length - 1].type, up: evs0[evs0.length - 1].up, ago: n - 1 - evs0[evs0.length - 1].i } : null };
 }
+/* v46: chiêu quét → CHoCH chỉ đạt test trên VN30F1M 1m → mã CHƯA ĐẠT test không hiện điểm vào / không báo setup, chỉ hiện bối cảnh (bias các khung + sự kiện cấu trúc gần nhất).
+   Sửa lỗi bảng setup: setup bị lọc bias khung lớn (kind 'bias') trước đây vẫn hiện "đang giữ SELL/BUY" dù KHÔNG vào. */
+function biasOf(bs, evs) {   // → [[khung, 1/-1/0], …]: khung đang xem (chiều sự kiện cấu trúc gần nhất) + 2 khung lớn hơn (nếu có)
+  const out = [[st.interval, evs && evs.length ? (evs[evs.length - 1].up ? 1 : -1) : 0]], H = HTFS[st.interval] ? htfBias(bs, st.interval) : null;
+  if (H) H.tfs.forEach((tf, q) => out.push([tf, H.per[q][bs.length - 1]]));
+  return out;
+}
+const biasHtml = b => (b || []).map(([tf, v]) => `${tf} ${v > 0 ? '<span class="ok">↑</span>' : v < 0 ? '<span class="bad">↓</span>' : '–'}`).join(' · ');
+const isBest = sym => sym === BEST.symbol && st.interval === BEST.interval;   // chiêu ⭐: mã + khung đã test tay (30/11: 73 lệnh, PF 1.68 — chưa đủ 100 lệnh, đang chạy nhật ký)
+const wlOK = r => !!(r && ((r.verdict && r.verdict.cls === 'ok') || st.sig.aSetupBad || isBest(r.sym)));
 function wlDist(r) { if (!r || r.kind !== 'setup') return null; const d = r.up ? 1 : -1; return r.state === 'wait' ? (r.price - r.lim) * d / (r.a || 1) : r.state === 'filled' ? (r.price - r.lim) * d / (r.R || 1) : null; }
-function wlRank(r) { if (!r) return 9; if (r.kind === 'setup' && r.state === 'wait') return r.verdict.cls === 'bad' ? 6 : 1; if (r.kind === 'setup' && r.state === 'filled') return r.verdict.cls === 'bad' ? 7 : 2; return r.verdict && r.verdict.cls === 'bad' ? 8 : 5; }
+function wlRank(r) { if (!r) return 9; if (!wlOK(r)) return r.verdict && r.verdict.cls === 'bad' ? 8 : 5; if (r.kind === 'setup' && r.state === 'wait') return r.verdict.cls === 'bad' ? 6 : 1; if (r.kind === 'setup' && r.state === 'filled') return r.verdict.cls === 'bad' ? 7 : 2; return r.verdict && r.verdict.cls === 'bad' ? 8 : 5; }
 function wlSorted() { const f = st.favs.slice(); if (!st.sig.wlSort) return f;
   return f.map((s, i) => ({ s, i, r: WL.rows[s] })).sort((A, B) => wlRank(A.r) - wlRank(B.r) || (wlRank(A.r) === 1 ? Math.abs(wlDist(A.r)) - Math.abs(wlDist(B.r)) : 0) || A.i - B.i).map(x => x.s); }
 function wlBadge(r) {
   if (!r) return null; const bad = r.verdict && r.verdict.cls === 'bad', x = bad ? ' x' : '';
+  if (!wlOK(r)) return r.bias && r.bias.some(b => b[1]) ? ['wb' + x, r.bias.map(b => b[1] > 0 ? '↑' : b[1] < 0 ? '↓' : '–').join('')] : (bad ? ['wb x', '✗'] : null);
   if (r.kind === 'setup' && r.state === 'wait') return ['wb w' + x, `${bad ? '✗ ' : ''}⏳ ${Math.abs(wlDist(r)).toFixed(1)} ATR · ${r.left} nến`];
   if (r.kind === 'setup' && r.state === 'filled') { const q = wlDist(r); return ['wb f' + x, `${bad ? '✗ ' : ''}${r.up ? 'BUY' : 'SELL'} ${q >= 0 ? '+' : ''}${q.toFixed(1)}R`]; }
   return bad ? ['wb x', '✗'] : null;
 }
-function wlFire(r, text, up) { if (!st.sig.aSetup) return; if (r.verdict && r.verdict.cls === 'bad' && !st.sig.aSetupBad) return; fireRaw({ sym: r.sym, type: 'SETUP', up, price: fmt(r.price), t: r.t + IV[st.interval], text }); }
+function wlFire(r, text, up) { if (!st.sig.aSetup) return; if (!wlOK(r)) return; fireRaw({ sym: r.sym, type: 'SETUP', up, price: fmt(r.price), t: r.t + IV[st.interval], text }); }
 function wlEvents(r) {   // r computed on a just-closed bar
   if (!r || r.kind !== 'setup') return; const side = r.up ? 'BUY' : 'SELL';
   if (r.ei === r.ci) wlFire(r, `SETUP quét → CHoCH ${r.up ? 'tăng' : 'giảm'} → đặt ${side} LIMIT ${fmt(r.lim)} · SL ${fmt(r.sl)} · TP ${fmt(r.tp)} (hủy sau 20 nến)`, r.up);
@@ -1064,19 +1075,21 @@ function renderFavs() {
 }
 function renderWlTab() {
   const box = $('#wltab'); if (!box || box.hidden) return;
-  const stTxt = r => !r ? '<small>chưa quét</small>' : r.kind === 'bos' ? '<small>② BOS — không vào</small>' : r.kind === 'choch' ? '<small>① chưa quét thanh khoản</small>' :
+  const stTxt = r => !r ? '<small>chưa quét</small>' : !wlOK(r) ? `<small>${r.verdict && r.verdict.cls === 'bad' ? '✗ chiêu không hợp mã này' : 'chiêu chưa đạt test trên mã này'} → chỉ xem bias</small>` :
+    r.kind === 'bias' ? '<small>✗ setup ngược bias khung lớn — không vào</small>' : r.kind === 'bos' ? '<small>② BOS — không vào</small>' : r.kind === 'choch' ? '<small>① chưa quét thanh khoản</small>' :
     r.state === 'wait' ? `<span class="w">⏳ chờ ${wlSide(r)} LIMIT · còn ${r.left} nến</span>` : r.state === 'filled' ? `<span class="ok">đang giữ ${wlSide(r)}</span>` : r.state === 'tp' ? '<span class="ok">đã TP</span>' : r.state === 'sl' ? '<span class="bad">đã SL</span>' : '<small>hủy</small>';
   const tTxt = r => { const T = r && r.test; if (!T) return '<small>chưa test</small>'; return `<span class="${r.verdict.cls}">${T.n} lệnh · PF ${T.pf.toFixed(2)}</span>`; };
-  let h = `<b style="color:#f2cc60">Bảng setup · khung ${st.interval}</b><button data-act="wltest" ${WL.busy ? 'disabled' : ''}>Test cả watchlist</button> <small>${WL.msg || ''}</small><table><tr><th>Mã</th><th>Trạng thái</th><th>LIMIT</th><th>SL</th><th>TP</th><th>Cách</th><th>Test mã này</th></tr>`;
-  for (const s of wlSorted()) { const r = WL.rows[s], isS = r && r.kind === 'setup' && (r.state === 'wait' || r.state === 'filled'), dd = wlDist(r);
-    h += `<tr class="r" data-sym="${s}"><td>${s}</td><td>${stTxt(r)}</td><td>${isS ? fmt(r.lim) : ''}</td><td>${isS ? fmt(r.sl) : ''}</td><td>${isS ? fmt(r.tp) : ''}</td><td>${isS && dd != null ? (r.state === 'wait' ? Math.abs(dd).toFixed(1) + ' ATR' : (dd >= 0 ? '+' : '') + dd.toFixed(1) + 'R') : ''}</td><td>${tTxt(r)}</td></tr>`; }
+  let h = `<b style="color:#f2cc60">Bảng setup · khung ${st.interval}</b><button data-act="wltest" ${WL.busy ? 'disabled' : ''}>Test cả watchlist</button> <small>${WL.msg || ''}</small><table><tr><th>Mã</th><th>Bias</th><th>Cấu trúc</th><th>Trạng thái</th><th>LIMIT</th><th>SL</th><th>TP</th><th>Cách</th><th>Test mã này</th></tr>`;
+  const evTxt = r => r && r.ev ? `<small>${r.ev.type} <span class="${r.ev.up ? 'ok' : 'bad'}">${r.ev.up ? 'tăng' : 'giảm'}</span> · ${r.ev.ago} nến trước</small>` : '';
+  for (const s of wlSorted()) { const r = WL.rows[s], isS = wlOK(r) && r.kind === 'setup' && (r.state === 'wait' || r.state === 'filled'), dd = wlDist(r);
+    h += `<tr class="r" data-sym="${s}"><td>${s}</td><td><small>${r ? biasHtml(r.bias) : ''}</small></td><td>${evTxt(r)}</td><td>${stTxt(r)}</td><td>${isS ? fmt(r.lim) : ''}</td><td>${isS ? fmt(r.sl) : ''}</td><td>${isS ? fmt(r.tp) : ''}</td><td>${isS && dd != null ? (r.state === 'wait' ? Math.abs(dd).toFixed(1) + ' ATR' : (dd >= 0 ? '+' : '') + dd.toFixed(1) + 'R') : ''}</td><td>${tTxt(r)}</td></tr>`; }
   const mine = JR.list.filter(j => j.iv === st.interval), T = jrStats(mine), syms = [...new Set(mine.map(j => j.sym))];
   const line = (name, S, bt) => `<tr><td>${name}</td><td>${S.n}</td><td>${S.n ? (S.wr * 100).toFixed(0) + '%' : ''}</td><td>${S.n ? (S.avg >= 0 ? '+' : '') + S.avg.toFixed(2) + 'R' : ''}</td><td>${S.n ? (S.sum >= 0 ? '+' : '') + S.sum.toFixed(1) + 'R' : ''}</td><td>${S.n ? S.pf.toFixed(2) : ''}</td><td>${S.n ? S.worst : ''}</td><td>${S.n ? S.dd.toFixed(1) + 'R' : ''}</td><td>${S.open}</td><td>${S.miss}</td><td><small>${bt || ''}</small></td></tr>`;
   let jh = `<br><b style="color:#f2cc60">Nhật ký setup THẬT · khung ${st.interval}</b> <small>(chỉ setup xuất hiện khi TDV đang mở; R đã trừ phí; TP = +2R, SL = −1R)</small><button data-act="jrcsv">Tải CSV</button>` +
     `<table><tr><th>Mã</th><th>Đã đóng</th><th>WR</th><th>R TB</th><th>Tổng</th><th>PF</th><th>Chuỗi thua</th><th>Sụt vốn</th><th>Đang mở</th><th>Hủy/lỡ</th><th>Backtest</th></tr>` + line('Tất cả', T);
   for (const sy of syms) { const rows = mine.filter(j => j.sym === sy), BT = LS.get(ptKeyFor(rows[0].mk, sy, st.interval), null); jh += line(sy, jrStats(rows), BT ? `${BT.n} lệnh · WR ${(BT.wr * 100).toFixed(0)}% · R TB ${BT.avgR.toFixed(2)}` : 'chưa test'); }
   jh += `</table><small>Chưa tự cải tiến: đổi thông số chỉ khi một mã có ≥ 30 lệnh thật, đổi từng thông số, kiểm 2 nửa + so vào ngẫu nhiên. Thật lệch backtest > 0.3R/lệnh → tìm nguyên nhân trước (phí, trượt, khớp limit).</small>`;
-  box.innerHTML = h + `</table><small>Sắp theo: đang chờ khớp (gần LIMIT nhất trước) → đang giữ lệnh → còn lại; mã test thua (✗) xuống cuối. Giá cập nhật mỗi 15 giây.</small>` + jh;
+  box.innerHTML = h + `</table><small>Điểm vào chỉ hiện ở mã có test ĐẠT (hiện chỉ VN30F1M 1m); mã khác chỉ hiện bias các khung + sự kiện cấu trúc gần nhất. Sắp theo: đang chờ khớp → đang giữ lệnh → còn lại; mã test thua (✗) xuống cuối. Giá cập nhật mỗi 15 giây.</small>` + jh;
 }
 document.addEventListener('click', ev => { const t = ev.target; if (!t || !t.closest) return;
   if (t.dataset && t.dataset.act === 'wltest') { ev.stopPropagation(); testWatchlist(); return; }
@@ -1089,6 +1102,12 @@ function updatePlan() {
   if (box) box.hidden = !(g.plan && PLAN.info); if (!g.plan || !PLAN.info) { wlSetCurrent(); renderFavs(); return; }
   const P = PLAN.info, e = P.e, up = e.up, side = up ? 'BUY' : 'SELL', dirTxt = up ? 'TĂNG' : 'GIẢM', tm = i => new Date((closed[i].time - TZ) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   let h = `<b>Kế hoạch vào lệnh</b> · ${st.symbol} ${st.interval} · ATR ${fmt(P.a)}<br>`;
+  const Vsym = planVerdict(LS.get(ptKey(), null)), okSym = Vsym.cls === 'ok' || g.aSetupBad || isBest(st.symbol); PLAN.ok = okSym;
+  ctx: { if (!okSym) {
+    h = `<b>Bối cảnh</b> · ${st.symbol} ${st.interval} · ATR ${fmt(P.a)}<br>Bias: ${biasHtml(biasOf(closed, msEv))}<br>` +
+      `Cấu trúc gần nhất: ${e.type} <span class="${up ? 'ok' : 'bad'}">${dirTxt}</span> lúc ${tm(e.i)} (phá ${fmt(e.p)}).<br>` +
+      `<small>Chiêu quét → CHoCH → limit 2R ${Vsym.cls === 'bad' ? '<span class="bad">KHÔNG có lợi thế trên mã này</span>' : 'chưa đạt test trên mã này'} → TDV không hiện điểm vào ở đây (chiêu này hiện chỉ đạt test trên VN30F1M 1m). Muốn xem vẫn hiện: Cài đặt → "hiện điểm vào… cả trên mã CHƯA ĐẠT test".</small>`;
+    break ctx; }
   // v29: checklist 5 bước (hình SMC setup): ① quét thanh khoản ② CHoCH ③ xung lực ④ hồi về mức phá (limit) ⑤ TP ≥ 2R
   const mk = (n, st2, txt) => `<span class="${st2 === 'ok' ? 'ok' : st2 === 'bad' ? 'bad' : ''}">${n}${st2 === 'ok' ? '✓' : st2 === 'bad' ? '✗' : '⏳'}</span> ${txt}`;
   const isSetup = P.kind === 'setup', lowW = up ? 'đáy' : 'đỉnh';
@@ -1124,6 +1143,7 @@ function updatePlan() {
     else h += `${head}: hết 20 nến chưa khớp → <span class="bad">HỦY lệnh chờ</span>. Chờ BOS mới.`;
     if (P.state === 'wait' || P.state === 'filled') for (const [price, color, title] of [[P.lim, '#f2cc60', side + ' LIMIT'], [P.sl, '#ff7b72', 'SL'], [P.tp, '#56d364', 'TP 2R']])
       PLAN.lines.push(candle.createPriceLine({ price, color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title }));
+  }
   }
   const T = LS.get(ptKey(), null), V = planVerdict(T), dt = t => new Date((t - TZ) * 1000).toLocaleDateString();
   const tline = PT.busy || PT.msg ? `<small>${PT.msg}</small>` : T ? `<small>Test setup trên <b>${st.symbol} ${st.interval}</b> (${dt(T.from)}–${dt(T.to)}, ${T.bars} nến, phí ${fmt(T.cost)}/lệnh): ${T.n} lệnh, WR ${(T.wr * 100).toFixed(0)}%, R TB ${T.avgR.toFixed(2)}, PF ${T.pf.toFixed(2)} (hai nửa ${T.pf1.toFixed(2)} / ${T.pf2.toFixed(2)}); vào ngẫu nhiên p90 PF ${T.rp90 != null ? T.rp90.toFixed(2) : '–'}; cùng tín hiệu bấm market PF ${T.mPf.toFixed(2)}.</small> → <span class="${V.cls}">${V.txt}</span>` : `<span>${V.txt}</span> — số liệu chỉ đúng cho mã đã test.`;
@@ -1238,7 +1258,7 @@ function checkCurrent() {
     if (!H || !H.mode.startsWith('bám đỉnh')) continue;
     if (!prev || prev.s0 !== TR.run[key].s0 || (H.v - prev.v) * (up ? 1 : -1) >= 0.5 * atrNow) { TR.alerted[key] = { s0: TR.run[key].s0, v: H.v };
       fire({ sym, type: 'TRAIL', up, price, t, text: `Bám đỉnh (giá xa cấu trúc ${H.far.toFixed(1)} ATR) → dời SL ${up ? 'BUY' : 'SELL'} lên ${fmt(H.v)}`.replace(up ? '' : 'lên', up ? '' : 'xuống') }); } }
-  if (g.aPlan && PLAN.info) { const P = PLAN.info, side = P.e.up ? 'BUY' : 'SELL', up = P.e.up;
+  if (g.aPlan && PLAN.info && PLAN.ok !== false) { const P = PLAN.info, side = P.e.up ? 'BUY' : 'SELL', up = P.e.up;
     if (P.e.i === ci && P.kind === 'setup') fire({ sym, type: 'PLAN', up, price, t, text: `SETUP quét → CHoCH ${up ? 'tăng' : 'giảm'} → đặt ${side} LIMIT ${fmt(P.lim)} · SL ${fmt(P.sl)} · TP ${fmt(P.tp)} (hủy sau 20 nến)` });
     else if (P.kind === 'setup' && P.fi === ci) fire({ sym, type: 'PLAN', up, price, t, text: `${side} LIMIT ${fmt(P.lim)} đã khớp · SL ${fmt(P.sl)} · TP ${fmt(P.tp)}` });
     else if (P.kind === 'setup' && P.xi === ci && (P.state === 'ran' || P.state === 'expired')) fire({ sym, type: 'PLAN', up, price, t, text: `Hủy ${side} LIMIT ${fmt(P.lim)}: ${P.state === 'ran' ? 'giá chạy 2R không hồi về — không đuổi' : 'hết 20 nến'}` }); }
