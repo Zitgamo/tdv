@@ -65,8 +65,16 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #x1log div{padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 #x1log button{font-size:11px;padding:1px 6px;margin-left:6px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--txt);cursor:pointer}
 #obhlog div{padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-#siglog div{padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer}
-#siglog small{color:var(--mut);display:block}
+#feedn{display:inline-block;min-width:16px;margin-left:5px;padding:0 4px;border-radius:8px;background:#da3633;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700}
+#feed{position:absolute;right:10px;top:8px;bottom:36px;z-index:9;width:min(370px,calc(100% - 20px));display:flex;flex-direction:column;background:#161b22f7;border:1px solid #30363d;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #000c}
+#feed[hidden]{display:none}#feed .hd{padding:8px 10px 6px;border-bottom:1px solid #21262d}#feed .hd b{font-size:13px}#feed .hd .x{float:right;cursor:pointer;color:#8b949e;padding:0 4px}
+#feed .fl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#feed .fl button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:12px;padding:1px 9px;font-size:11px;cursor:pointer}#feed .fl button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+#feed .ls{flex:1;overflow:auto;padding:4px 6px}#feed .ft{padding:5px 10px;border-top:1px solid #21262d;color:#8b949e;display:flex;justify-content:space-between}#feed .ft a{color:#58a6ff;cursor:pointer}
+#feed .c{position:relative;margin:4px 0;padding:6px 8px 6px 11px;border-radius:6px;background:#0d1117;border:1px solid #21262d;cursor:pointer}#feed .c:hover{border-color:#388bfd}
+#feed .c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:6px 0 0 6px;background:#6e7681}#feed .c.up::before{background:#3fb950}#feed .c.dn::before{background:#f85149}
+#feed .c.new{background:#12203a;border-color:#1f6feb66}#feed .c.mu{opacity:.55}#feed .r1{display:flex;align-items:center;gap:6px}#feed .r1 b{font-size:13px}#feed .r1 .t{margin-left:auto;color:#8b949e;font-size:11px;white-space:nowrap}
+#feed .tag{font-size:10px;padding:0 6px;border-radius:8px;background:#21262d;color:#c9d1d9;white-space:nowrap}#feed .tag.setup{background:#3d2e00;color:#f2cc60}#feed .tag.up{background:#033a16;color:#56d364}#feed .tag.dn{background:#490202;color:#ff7b72}
+#feed .r2{margin-top:3px;color:#c9d1d9;line-height:1.4;word-break:break-word}#feed .r2 small{color:#8b949e}#feed .day{margin:8px 2px 2px;color:#8b949e;font-size:11px;text-transform:uppercase;letter-spacing:.04em}#feed .empty{padding:24px 10px;text-align:center;color:#8b949e;line-height:1.6}
 #toasts{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #toasts div{background:#161b22;border:1px solid #2b4a78;border-radius:6px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 14px #0008;max-width:360px}
 #indbar{position:absolute;left:10px;top:28px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:62%;font-size:11px}
@@ -125,7 +133,8 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <select id="layout" title="Chia màn hình"><option value="1">1 khung</option><option value="2">2 khung</option><option value="4">4 khung</option></select>
   <span class="sp"></span>
   <button class="btn" id="wlbtn" title="Bảng setup của cả watchlist: mã nào đang gần điểm vào nhất">📋 Bảng setup</button>
-  <button class="btn" id="sigbtn" title="Supertrend, BOS/CHoCH và báo tín hiệu">🔔 Tín hiệu</button>
+  <button class="btn" id="feedbtn" title="Hộp tín hiệu: mọi tín hiệu vừa nổ, mới nhất ở trên. Bấm vào một dòng để mở đúng mã + khung đó.">📥 Tín hiệu mới<span id="feedn" hidden></span></button>
+  <button class="btn" id="sigbtn" title="Cài đặt chỉ báo và cảnh báo: Supertrend, BOS/CHoCH, âm thanh, Telegram…">🔔 Cài đặt tín hiệu</button>
   <button class="btn" id="arbtn" title="Cảnh báo chạy nền cho nhiều mã / nhiều khung cùng lúc (vd CHoCH 5m ETH, đảo Supertrend 15m BTC) — không cần mở chart đó">🔔+ Nhiều chart</button>
   <button class="btn" id="bestbtn" title="Mở đúng chiêu đang test tốt nhất: VN30F1M khung 1m, setup quét → CHoCH → limit 2R, lọc bias 5m + 15m cùng chiều, lọc Confluence LuxAlgo. Backtest 12/2025–11/2026 (dữ liệu Entrade): 73 lệnh, WR 49%, PF 1.68. 2 năm trước chưa lãi → đang chạy thử, nhật ký tự chấm.">⭐ Chiêu tốt nhất</button>
   <span id="live" title="Bấm để xem chi tiết kết nối"></span>
@@ -144,7 +153,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v52</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v53</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -162,6 +171,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <div id="plan" hidden></div>
     <div id="wltab" hidden></div>
     <div id="cat" hidden></div>
+    <div id="feed" hidden></div>
     <div id="hint" hidden></div>
     <div id="ivbox" hidden></div>
     <div id="cd" hidden></div>
@@ -252,8 +262,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <input class="full" id="tgthread" type="text" placeholder="Topic ID (bỏ trống nếu không dùng)" autocomplete="off">
     <button class="btn" id="tgtest" type="button">Gửi thử</button> <span class="note" id="tgst"></span>
     <div class="note">Token chỉ lưu trong trình duyệt này, không nằm trong file sao lưu.</div>
-    <h4>Tín hiệu gần đây</h4>
-    <div id="siglog"></div>
+    <div class="note">Danh sách tín hiệu đã nổ nằm ở nút <b>📥 Tín hiệu mới</b> trên thanh công cụ.</div>
   </aside>
 </div>
 <div id="toasts"></div>
@@ -374,7 +383,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v52', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v53', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1455,13 +1464,11 @@ function catInit() {
     if (t.dataset.sym) { const mk = t.dataset.mk; if (mk === 'futures' && st.market !== 'futures') st.market = 'futures'; box.hidden = true; btn.classList.remove('on'); setSymbol(t.dataset.sym); } };
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
-const WHATSNEW = [
-  'v46 · Điểm vào (LIMIT/SL/TP) chỉ hiện ở mã có test ĐẠT — hiện chỉ VN30F1M 1m. Mã khác: khung "Bối cảnh" (bias các khung + CHoCH/BOS gần nhất). Thử: bấm BTCUSDT.',
-  'v46 · 📋 Bảng setup có thêm cột Bias và Cấu trúc cho mọi mã; nhãn mũi tên ↑↓ trên dãy mã (hiện sau ~1 phút quét).',
-  'v47–48 · Nhật ký chiêu ⭐ tự BÙ mọi setup VN30F1M từ 30/11 dù lúc đó không mở TDV (xem cuối Bảng setup).',
-  'v49 · Gõ được NDQ / USTECH100 / NQ / ES / US2000. US30 đã gỡ: mã DIAUSDT trên Binance là coin DIA, không phải Dow Jones.',
-  'v51 · Gõ sai mã (vd NQD) không còn làm trống chart: TDV quay về mã đang xem và gợi ý mã gần giống, bấm vào gợi ý để mở.',
+const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v53 · 📥 Tín hiệu mới: danh sách tín hiệu tách khỏi bảng cài đặt, có số chưa đọc, lọc theo loại, bấm để mở đúng mã + khung. Nút cài đặt cũ đổi tên thành 🔔 Cài đặt tín hiệu.',
   'v52 · 📚 Danh mục (cạnh ô mã): mọi mã xem được, chia nhóm Crypto / ETF & chỉ số / Cổ phiếu Mỹ / châu Á / Hàng hoá / Forex / Phái sinh VN, có tìm theo tên.',
+  'v51 · Gõ sai mã không còn làm trống chart: TDV quay về mã đang xem và gợi ý mã gần giống. US30 đã gỡ (mã DIAUSDT trên Binance là coin DIA, không phải Dow Jones).',
+  'v46–48 · Điểm vào chỉ hiện ở mã có test ĐẠT (hiện chỉ VN30F1M 1m), mã khác hiện "Bối cảnh"; nhật ký chiêu ⭐ tự bù setup từ 30/11.',
 ];
 function showNews(force) {
   if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
@@ -1481,10 +1488,44 @@ async function tgSend(text) {
     const j = await r.json(); return j.ok ? '' : (j.description || 'Telegram từ chối');
   } catch (e) { return 'Không gọi được Telegram: ' + (e.message || e); }
 }
+/* v53: 📥 HỘP TÍN HIỆU — tách danh sách tín hiệu khỏi bảng cài đặt: thẻ theo từng tín hiệu (màu theo chiều, nhãn loại, mã + khung, giờ tương đối), lọc theo loại / mã đang xem,
+   số chưa đọc trên nút, bấm thẻ → mở đúng mã + khung. */
+const FEED = { f: 'all', only: false, seen: LS.get('tdv:sigseen', 0) || 0, shown: 0 };
+const FEEDTYPE = { SETUP: ['Setup', 'setup'], PLAN: ['Setup', 'setup'], APLUS: ['A+ short', 'setup'], CHoCH: ['CHoCH', ''], BOS: ['BOS', ''], ST: ['Supertrend', ''], TRAIL: ['Dời SL', ''], IFVG: ['IFVG', ''], MACD: ['MACD', ''], RSI: ['RSI', ''], SESS: ['Phiên', ''], LINE: ['Chạm đường vẽ', ''], OBH1: ['OB 1h', ''], XAU1: ['Vàng 1m', ''] };
+const FEEDF = [['all', 'Tất cả'], ['setup', 'Setup'], ['ms', 'CHoCH · BOS'], ['st', 'Supertrend'], ['oth', 'Khác']];
+const feedCat = it => ['SETUP', 'PLAN', 'APLUS'].includes(it.type) ? 'setup' : ['CHoCH', 'BOS'].includes(it.type) ? 'ms' : it.type === 'ST' ? 'st' : 'oth';
+function feedAgo(at) { const s = Math.max(0, (Date.now() - at) / 1000); return s < 60 ? 'vừa xong' : s < 3600 ? Math.floor(s / 60) + ' phút trước' : s < 86400 ? Math.floor(s / 3600) + ' giờ trước' : new Date(at).toLocaleDateString(); }
+function feedBadge() { const n = sigLog.filter(i => i.at > FEED.seen && !i.mu).length, b = $('#feedn'); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
 function renderLog() {
-  const box = $('#siglog'); box.textContent = '';
-  if (!sigLog.length) { box.append(el('div', { className: 'note', textContent: 'Chưa có tín hiệu nào.' })); return; }
-  for (const it of sigLog) { const d = el('div', {}, ''); d.append(document.createTextNode(it.msg), el('small', { textContent: new Date(it.at).toLocaleString() })); d.onclick = () => { if (it.sym !== st.symbol) setSymbol(it.sym); }; box.append(d); }
+  feedBadge(); const box = $('#feed'); if (!box || box.hidden) return;
+  const esc = v => String(v == null ? '' : v).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+  let list = sigLog.map((it, i) => ({ it, i })).filter(({ it }) => (FEED.f === 'all' || feedCat(it) === FEED.f) && (!FEED.only || it.sym === st.symbol));
+  const cnt = k => sigLog.filter(it => (k === 'all' || feedCat(it) === k) && (!FEED.only || it.sym === st.symbol)).length;
+  let h = `<div class="hd"><span class="x" data-a="close">✕</span><b>📥 Tín hiệu mới</b> <small style="color:#8b949e">· mới nhất ở trên · bấm để mở chart</small>
+    <div class="fl">${FEEDF.map(([k, n]) => `<button data-f="${k}" class="${FEED.f === k ? 'on' : ''}">${n} ${cnt(k) || ''}</button>`).join('')}<button data-a="only" class="${FEED.only ? 'on' : ''}" title="Chỉ hiện tín hiệu của mã đang mở">Chỉ ${esc(st.symbol.replace(/USDT$/, ''))}</button></div></div><div class="ls">`;
+  if (!list.length) h += `<div class="empty">${sigLog.length ? 'Không có tín hiệu nào khớp bộ lọc.' : 'Chưa có tín hiệu nào.<br>Tín hiệu hiện ở đây khi nến đóng và TDV đang mở.<br>Chọn loại muốn báo ở <b>🔔 Cài đặt tín hiệu</b>, nhiều mã cùng lúc ở <b>🔔+ Nhiều chart</b>.'}</div>`;
+  let day = '';
+  for (const { it, i } of list) { const d = new Date(it.at).toLocaleDateString(); if (d !== day) { day = d; h += `<div class="day">${d === new Date().toLocaleDateString() ? 'Hôm nay' : d}</div>`; }
+    const T = FEEDTYPE[it.type], dir = it.up === true ? 'up' : it.up === false ? 'dn' : '', isNew = it.at > FEED.shown && !it.mu;
+    if (it.type) { const body = it.text || ((it.type === 'ST' ? 'Supertrend đảo' : it.type) + (it.up ? ' TĂNG' : ' GIẢM'));
+      h += `<div class="c ${dir} ${isNew ? 'new' : ''} ${it.mu ? 'mu' : ''}" data-i="${i}"><div class="r1"><b>${esc(it.sym.replace(/USDT$/, ''))}</b><span class="tag">${esc(it.tf || '')}</span><span class="tag ${T && T[1] ? T[1] : dir}">${esc(T ? T[0] : it.type)}${it.up === true ? ' ↑' : it.up === false ? ' ↓' : ''}</span>${it.mu ? '<span class="tag" title="Đang đi ngang nên không báo âm thanh / Telegram">🔇</span>' : ''}<span class="t" title="${esc(new Date(it.at).toLocaleString())}">${feedAgo(it.at)}</span></div><div class="r2">${esc(body)}${it.price != null && it.price !== '' ? ` <small>@ ${esc(it.price)}</small>` : ''}</div></div>`; }
+    else h += `<div class="c ${/🟢/.test(it.msg) ? 'up' : /🔴/.test(it.msg) ? 'dn' : ''}" data-i="${i}"><div class="r1"><b>${esc(it.sym.replace(/USDT$/, ''))}</b><span class="t">${feedAgo(it.at)}</span></div><div class="r2">${esc(it.msg.replace(/^(🔇 )?[🟢🔴🕒] ?/u, ''))}</div></div>`; }
+  h += `</div><div class="ft"><span>${sigLog.length} tín hiệu (giữ 200 gần nhất)</span><span><a data-a="set">Cài đặt</a> · <a data-a="clear">Xoá hết</a></span></div>`;
+  const sc = box.querySelector('.ls'), top = sc ? sc.scrollTop : 0; box.innerHTML = h; const sc2 = box.querySelector('.ls'); if (sc2) sc2.scrollTop = top;
+}
+function feedInit() {
+  const box = $('#feed'), btn = $('#feedbtn'); if (!box || !btn) return;
+  const open = on => { box.hidden = !on; btn.classList.toggle('on', on); if (on) { FEED.shown = FEED.seen; FEED.seen = Date.now(); LS.set('tdv:sigseen', FEED.seen); renderLog(); } else feedBadge(); };
+  btn.onclick = () => open(box.hidden);
+  box.onclick = ev => { const t = ev.target.closest('[data-f],[data-a],[data-i]'); if (!t) return;
+    if (t.dataset.f) { FEED.f = t.dataset.f; return renderLog(); }
+    if (t.dataset.a === 'close') return open(false); if (t.dataset.a === 'only') { FEED.only = !FEED.only; return renderLog(); }
+    if (t.dataset.a === 'set') { if ($('#sigp').hidden) $('#sigbtn').click(); return; }
+    if (t.dataset.a === 'clear') { if (sigLog.length && !t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Bấm lần nữa để xoá'; return; } sigLog = []; LS.set('tdv:siglog', sigLog); return renderLog(); }
+    const it = sigLog[+t.dataset.i]; if (!it) return;
+    if (it.tf && IV[it.tf] && it.tf !== st.interval) { st.interval = it.tf; saveSettings(); if (it.sym === st.symbol) { syncUI(); load(); } }
+    if (it.sym !== st.symbol) setSymbol(it.sym); };
+  setInterval(() => { if (!box.hidden) renderLog(); }, 30000); feedBadge();
 }
 function fire(o) { return fireRaw(o); }
 function fireRaw(o) {
@@ -1495,7 +1536,7 @@ function fireRaw(o) {
   if (alerted.has(key) || o.t < appStart) return; alerted.add(key);
   const msg = ['OBH1', 'XAU1'].includes(o.type) ? `${o.up ? '🟢' : '🔴'} ${o.sym} · ${o.text}` : `${o.type === 'SESS' ? '🕒' : o.up ? '🟢' : '🔴'} ${o.sym} ${o.tf || st.interval} · ${o.text || ((o.type === 'ST' ? 'Supertrend đảo' : o.type) + (o.up ? ' TĂNG' : ' GIẢM'))} @ ${o.price}`;
   const muted = g.chopMute && o.chop && !['SESS', 'LINE', 'OBH1', 'XAU1'].includes(o.type);
-  sigLog.unshift({ msg: (muted ? '🔇 ' : '') + msg, sym: o.sym, at: Date.now() }); sigLog = sigLog.slice(0, 50); LS.set('tdv:siglog', sigLog); renderLog();
+  sigLog.unshift({ msg: (muted ? '🔇 ' : '') + msg, sym: o.sym, at: Date.now(), type: o.type, up: o.type === 'SESS' ? null : !!o.up, tf: o.tf || st.interval, price: o.price, text: o.text || '', mu: muted ? 1 : 0 }); sigLog = sigLog.slice(0, 200); LS.set('tdv:siglog', sigLog); renderLog();
   if (muted) return;
   toast(msg, o.sym);
   if (g.sound) beep(o.up);
@@ -2333,6 +2374,7 @@ renderMAList(); syncUI();
 window.__tdv = { aplusCheck, luxRange, APLUS, planFor, JR, jrTrack, jrStats, WL, wlInfo, renderFavs, renderWlTab, planBacktest, demoBars, runScan, PLAN, calcPlan, st, D, candle, S, rp, chop, fireRaw, OBH, obh1Signals, TR, swingPivots, X1, x1Calc, x1Resolve, x1Run, obh1Resolve, obh1Run, EMBED, SLOT, calcIFVG, calcMACD, calcVWAP, calcSessions, get rsiArr() { return rsiArr; }, get ifvg() { return ifvg; }, get sess() { return sess; }, get macdArr() { return macdArr; }, get lower() { return lower; }, calcSMC, get smc() { return smc; }, maSeries, calcST, calcMS, fire, runScan, get msEv() { return msEv; }, get stArr() { return stArr; }, get drawings() { return drawings; }, get bars() { return bars; }, V, chart };
 load(); loadSymbols();
 try { catInit(); } catch (e) {}
+try { feedInit(); } catch (e) {}
 try { const vEl = $('#ver'); if (vEl) vEl.onclick = () => showNews(true); if (!EMBED) setTimeout(() => showNews(false), 2500); } catch (e) {}
 requestAnimationFrame(frame);
 /* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
