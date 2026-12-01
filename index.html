@@ -17,6 +17,9 @@ button,select,input{font:inherit;color:inherit}
 .btn:hover{background:#1b222c}
 .btn.on{background:#1f2a3a;border-color:#2b4a78;color:#79b8ff}
 .btn:disabled{opacity:.35;cursor:default}
+#feedbtn,#wlbtn,#bestbtn{border-color:var(--line)}#feedbtn{font-weight:600}
+#more{position:fixed;z-index:30;min-width:230px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px;box-shadow:0 8px 24px #000c;display:flex;flex-direction:column;gap:2px}#more .btn{display:block;width:100%;text-align:left;padding:6px 10px}#more small{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 2px}#more label{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;gap:10px}#more #ver{color:inherit;font-size:inherit}
+@media (max-width:760px){.bar{gap:4px;padding:4px 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar>*{flex:none}.bar .sp{flex:none;width:6px}#favs{flex-wrap:nowrap!important}#toasts{left:8px;right:8px;bottom:8px;align-items:stretch}#toasts div{max-width:none}#indbar button.off{display:none}.sep{display:none}#status{display:none}#plan{max-width:calc(100% - 20px);font-size:12px}#indbar{max-width:calc(100% - 20px)}#sym{width:96px}#cafebtn,#svcbtn{font-size:12px;padding:3px 6px}}
 #sym{width:120px;background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-weight:600;text-transform:uppercase}
 #sym:focus{outline:1px solid var(--acc)}
 select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:4px 6px}
@@ -65,7 +68,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #x1log div{padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 #x1log button{font-size:11px;padding:1px 6px;margin-left:6px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--txt);cursor:pointer}
 #obhlog div{padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-#feedn{display:inline-block;min-width:16px;margin-left:5px;padding:0 4px;border-radius:8px;background:#da3633;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700}
+#feedn{display:inline-block;min-width:16px;margin-left:5px;padding:0 4px;border-radius:8px;background:#1f6feb;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700}
 #feed{position:absolute;right:10px;top:8px;bottom:36px;z-index:9;width:min(370px,calc(100% - 20px));display:flex;flex-direction:column;background:#161b22f7;border:1px solid #30363d;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #000c}
 #acc{position:absolute;right:10px;top:8px;z-index:10;width:min(330px,calc(100% - 20px));background:#161b22f7;border:1px solid #30363d;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #000c;line-height:1.5}#acc .hd{padding:8px 10px 6px;border-bottom:1px solid #21262d}#acc .hd b{font-size:13px}#acc .hd .x{float:right;cursor:pointer;color:#8b949e;padding:0 4px}#acc .bd{padding:4px 12px 10px}#acc p{margin:8px 0}#acc .mu{color:#8b949e;font-size:11px}#acc .warn{color:#f2cc60}#acc button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px}#acc button.go{background:#fff;color:#1f2328;font-weight:600;width:100%;padding:8px}#acc button:disabled{opacity:.6}#acc .row{display:flex;gap:8px}
 #feed[hidden]{display:none}#feed .hd{padding:8px 10px 6px;border-bottom:1px solid #21262d}#feed .hd b{font-size:13px}#feed .hd .x{float:right;cursor:pointer;color:#8b949e;padding:0 4px}
@@ -96,7 +99,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #plan .pill.s-hold{background:#1f6feb;color:#fff}#plan .pill.s-wait{background:#3d2e00;color:#f2cc60;border:1px solid #6e5a1e}#plan .pill.s-no{background:#30363d;color:#c9d1d9}#plan .pill.s-win{background:#238636;color:#fff}#plan .pill.s-loss{background:#da3633;color:#fff}
 #plan .steps{font-size:15px;letter-spacing:.06em}#plan .lv span{display:inline-block;padding:0 8px;border-radius:4px;margin:2px 6px 2px 0;font-weight:600;border:1px solid}#plan .lv .e{color:#f2cc60;border-color:#6e5a1e}#plan .lv .sl{color:#ff7b72;border-color:#6b2a27}#plan .lv .tp{color:#56d364;border-color:#1f5a2c}#plan .lv.old{opacity:.6}#plan .full{margin-top:4px;padding-top:4px;border-top:1px solid #30363d;font-size:12px;color:#c9d1d9}
 .chip .wb{margin-left:5px;font-size:11px;padding:0 4px;border-radius:3px;background:#30363d;color:#8b949e}
-.chip .wb.w{background:#3d2e00;color:#f2cc60}.chip .wb.f{background:#033a16;color:#56d364}.chip .wb.x{opacity:.55}
+.chip .wb.w{background:#3d2e00;color:#f2cc60}.chip .wb.f{background:#033a16;color:#56d364}.chip .wb.fs{background:#490202;color:#ff7b72}.chip .wb.x{opacity:.55}
 #wltab{position:absolute;right:10px;top:52px;z-index:8;background:#161b22f2;border:1px solid #6e5a1e;border-radius:6px;padding:6px 10px;font-size:12px;font-variant-numeric:tabular-nums;max-height:70%;overflow:auto;box-shadow:0 6px 18px #000a}
 #cat{position:absolute;left:10px;top:8px;z-index:9;width:min(760px,calc(100% - 20px));max-height:82%;overflow:auto;background:#161b22f7;border:1px solid #30363d;border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px #000c}
 #cat .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#cat .tabs button,#cat .subs button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:12px;padding:2px 10px;font-size:12px;cursor:pointer}#cat .tabs button.on,#cat .subs button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
@@ -118,7 +121,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 </style>
 </head>
 <body>
-<div class="bar">
+<div class="bar" id="bar1">
   <input id="sym" list="symlist" spellcheck="false" autocomplete="off" title="Gõ mã rồi Enter">
   <datalist id="symlist"></datalist>
   <button class="btn" id="catbtn" title="Danh mục: xem được những mã gì, chia theo nhóm (crypto, cổ phiếu, ETF & chỉ số, hàng hoá, forex, phái sinh VN)">📚 Danh mục</button>
@@ -132,39 +135,32 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   </select>
   <span class="sep"></span>
   <span id="ivs"></span>
-  <span class="sep"></span>
-  <span id="emas"></span>
-  <span class="sep"></span>
-  <button class="btn" id="rpbtn" title="Tua lại: chọn một nến rồi xem giá chạy lại từ đó">⏪ Replay</button>
-  <select id="layout" title="Chia màn hình"><option value="1">1 khung</option><option value="2">2 khung</option><option value="4">4 khung</option></select>
-  <span class="sp"></span>
-  <button class="btn" id="wlbtn" title="Bảng setup của cả watchlist: mã nào đang gần điểm vào nhất">📋 Bảng setup</button>
-  <button class="btn" id="feedbtn" title="Hộp tín hiệu: mọi tín hiệu vừa nổ, mới nhất ở trên. Bấm vào một dòng để mở đúng mã + khung đó.">📥 Tín hiệu mới<span id="feedn" hidden></span></button>
-  <button class="btn" id="sigbtn" title="Cài đặt chỉ báo và cảnh báo: Supertrend, BOS/CHoCH, âm thanh, Telegram…">🔔 Cài đặt tín hiệu</button>
-  <button class="btn" id="arbtn" title="Cảnh báo chạy nền cho nhiều mã / nhiều khung cùng lúc (vd CHoCH 5m ETH, đảo Supertrend 15m BTC) — không cần mở chart đó">🔔+ Nhiều chart</button>
-  <button class="btn" id="bestbtn" title="Mở đúng chiêu đang test tốt nhất: VN30F1M khung 1m, setup quét → CHoCH → limit 2R, lọc bias 5m + 15m cùng chiều, lọc Confluence LuxAlgo. Backtest 12/2025–11/2026 (dữ liệu Entrade): 73 lệnh, WR 49%, PF 1.68. 2 năm trước chưa lãi → đang chạy thử, nhật ký tự chấm.">⭐ Chiêu tốt nhất</button>
   <span id="live" title="Bấm để xem chi tiết kết nối"></span>
   <span id="status"></span>
   <span id="price"></span>
+  <span class="sp"></span>
+  <button class="btn" id="feedbtn" title="Hộp tín hiệu: mọi tín hiệu vừa nổ, mới nhất ở trên. Bấm vào một dòng để mở đúng mã + khung đó.">📥 Tín hiệu<span id="feedn" hidden></span></button>
+  <button class="btn" id="wlbtn" title="Bảng setup của cả watchlist: mã nào đang gần điểm vào nhất">📋 Bảng setup</button>
+  <button class="btn" id="bestbtn" title="Mở đúng chiêu đang test tốt nhất: VN30F1M khung 1m, setup quét → CHoCH → limit 2R, lọc bias 5m + 15m cùng chiều, lọc Confluence LuxAlgo. Backtest 12/2025–11/2026 (dữ liệu Entrade): 73 lệnh, WR 49%, PF 1.68. 2 năm trước chưa lãi → đang chạy thử, nhật ký tự chấm.">⭐ Chiêu tốt nhất</button>
+  <span class="sep"></span>
+  <button class="btn" id="sigbtn" title="Cài đặt chỉ báo và cảnh báo: Supertrend, BOS/CHoCH, âm thanh, Telegram…">⚙ Cài đặt</button>
+  <button class="btn" id="accbtn">👤 Đăng nhập</button>
+  <button class="btn" id="morebtn" title="Thêm: Replay, chia màn hình, cảnh báo nhiều chart, sao lưu / khôi phục hình vẽ, có gì mới">⋯</button>
 </div>
-<div class="bar">
+<div class="bar" id="bar2">
   <span id="favs" style="display:flex;gap:5px;flex-wrap:wrap"></span>
   <span class="sp"></span>
+  <span id="emas"></span>
+  <span class="sep"></span>
   <span id="sws" style="display:flex;gap:3px;align-items:center"></span>
   <select id="lw" title="Độ dày nét"><option value="1">1px</option><option value="2">2px</option><option value="3">3px</option><option value="4">4px</option></select>
   <button class="btn" id="magnet" title="Bắt dính vào O/H/L/C của nến (hoặc giữ Ctrl)">🧲 Bắt dính</button>
-  <span class="sep"></span>
   <button class="btn" id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
   <button class="btn" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
   <span id="count"></span>
-  <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
-  <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v58</span>
   <span class="sep"></span>
-  <button class="btn" id="accbtn">👤 Đăng nhập</button>
-  <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
-  <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
-  <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
+  <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
+  <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="border-color:#6e5a1e;color:#f2cc60">🛠 Đặt làm chiêu riêng</button>
   <input type="file" id="impf" accept=".json,application/json" hidden>
 </div>
 <div id="main">
@@ -272,6 +268,18 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <div class="note">Token chỉ lưu trong trình duyệt này, không nằm trong file sao lưu.</div>
     <div class="note">Danh sách tín hiệu đã nổ nằm ở nút <b>📥 Tín hiệu mới</b> trên thanh công cụ.</div>
   </aside>
+</div>
+<div id="more" hidden>
+  <small>Công cụ</small>
+  <button class="btn" id="rpbtn" title="Tua lại: chọn một nến rồi xem giá chạy lại từ đó">⏪ Replay</button>
+  <label>Chia màn hình <select id="layout" title="Chia màn hình"><option value="1">1 khung</option><option value="2">2 khung</option><option value="4">4 khung</option></select></label>
+  <button class="btn" id="arbtn" title="Cảnh báo chạy nền cho nhiều mã / nhiều khung cùng lúc (vd CHoCH 5m ETH, đảo Supertrend 15m BTC) — không cần mở chart đó">🔔+ Nhiều chart</button>
+  <small>Hình vẽ</small>
+  <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
+  <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
+  <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
+  <small>TDV</small>
+  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v59</span></button>
 </div>
 <div id="toasts"></div>
 <script>/*!
@@ -391,7 +399,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v58', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v59', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1083,9 +1091,9 @@ function wlSorted() { const f = st.favs.slice(); if (!st.sig.wlSort) return f;
   return f.map((s, i) => ({ s, i, r: WL.rows[s] })).sort((A, B) => wlRank(A.r) - wlRank(B.r) || (wlRank(A.r) === 1 ? Math.abs(wlDist(A.r)) - Math.abs(wlDist(B.r)) : 0) || A.i - B.i).map(x => x.s); }
 function wlBadge(r) {
   if (!r) return null; const bad = r.verdict && r.verdict.cls === 'bad', x = bad ? ' x' : '';
-  if (!wlOK(r)) return r.bias && r.bias.some(b => b[1]) ? ['wb' + x, r.bias.map(b => b[1] > 0 ? '↑' : b[1] < 0 ? '↓' : '–').join('')] : (bad ? ['wb x', '✗'] : null);
+  if (!wlOK(r)) return r.bias && r.bias.some(b => b[1]) ? ['wb' + x, r.bias.map(b => b[1] > 0 ? '▲' : b[1] < 0 ? '▼' : '–').join('')] : (bad ? ['wb x', '✗'] : null);
   if (r.kind === 'setup' && r.state === 'wait') return ['wb w' + x, `${bad ? '✗ ' : ''}⏳ ${Math.abs(wlDist(r)).toFixed(1)} ATR · ${r.left} nến`];
-  if (r.kind === 'setup' && r.state === 'filled') { const q = wlDist(r); return ['wb f' + x, `${bad ? '✗ ' : ''}${r.up ? 'BUY' : 'SELL'} ${q >= 0 ? '+' : ''}${q.toFixed(1)}R`]; }
+  if (r.kind === 'setup' && r.state === 'filled') { const q = wlDist(r); return ['wb ' + (r.up ? 'f' : 'fs') + x, `${bad ? '✗ ' : ''}${r.up ? '▲ BUY' : '▼ SELL'} ${q >= 0 ? '+' : ''}${q.toFixed(1)}R`]; }
   return bad ? ['wb x', '✗'] : null;
 }
 function wlFire(r, text, up) { if (!st.sig.aSetup) return; if (!wlOK(r)) return; fireRaw({ sym: r.sym, type: 'SETUP', up, price: fmt(r.price), t: r.t + IV[st.interval], text }); }
@@ -1141,10 +1149,10 @@ function renderWlTab() {
   const box = $('#wltab'); if (!box || box.hidden) return;
   const stTxt = r => !r ? '<small>chưa quét</small>' : !wlOK(r) ? `<small>${r.verdict && r.verdict.cls === 'bad' ? '✗ chiêu không hợp mã này' : 'chiêu chưa đạt test trên mã này'} → chỉ xem bias</small>` :
     r.kind === 'bias' ? '<small>✗ setup ngược bias khung lớn — không vào</small>' : r.kind === 'bos' ? '<small>② BOS — không vào</small>' : r.kind === 'choch' ? '<small>① chưa quét thanh khoản</small>' :
-    r.state === 'wait' ? `<span class="w">⏳ chờ ${wlSide(r)} LIMIT · còn ${r.left} nến</span>` : r.state === 'filled' ? `<span class="ok">đang giữ ${wlSide(r)}</span>` : r.state === 'tp' ? '<span class="ok">đã TP</span>' : r.state === 'sl' ? '<span class="bad">đã SL</span>' : '<small>hủy</small>';
+    r.state === 'wait' ? `<span class="w">⏳ chờ ${r.up ? '▲' : '▼'} ${wlSide(r)} LIMIT · còn ${r.left} nến</span>` : r.state === 'filled' ? `<span class="${r.up ? 'ok' : 'bad'}">${r.up ? '▲' : '▼'} đang giữ ${wlSide(r)}</span>` : r.state === 'tp' ? '<span class="ok">✓ đã TP +2R</span>' : r.state === 'sl' ? '<span class="bad">✗ đã SL −1R</span>' : '<small>hủy</small>';
   const tTxt = r => { const T = r && r.test; if (!T) return '<small>chưa test</small>'; return `<span class="${r.verdict.cls}">${T.n} lệnh · PF ${T.pf.toFixed(2)}</span>`; };
   let h = `<b style="color:#f2cc60">Bảng setup · khung ${st.interval}</b><button data-act="wltest" ${WL.busy ? 'disabled' : ''}>Test cả watchlist</button> <small>${WL.msg || ''}</small><table><tr><th>Mã</th><th>Bias</th><th>Cấu trúc</th><th>Trạng thái</th><th>LIMIT</th><th>SL</th><th>TP</th><th>Cách</th><th>Test mã này</th></tr>`;
-  const evTxt = r => r && r.ev ? `<small>${r.ev.type} <span class="${r.ev.up ? 'ok' : 'bad'}">${r.ev.up ? 'tăng' : 'giảm'}</span> · ${r.ev.ago} nến trước</small>` : '';
+  const evTxt = r => r && r.ev ? `<small>${r.ev.type} <span class="${r.ev.up ? 'ok' : 'bad'}">${r.ev.up ? '▲ tăng' : '▼ giảm'}</span> · ${r.ev.ago} nến trước</small>` : '';
   for (const s of wlSorted()) { const r = WL.rows[s], isS = wlOK(r) && r.kind === 'setup' && (r.state === 'wait' || r.state === 'filled'), dd = wlDist(r);
     h += `<tr class="r" data-sym="${s}"><td>${s}</td><td><small>${r ? biasHtml(r.bias) : ''}</small></td><td>${evTxt(r)}</td><td>${stTxt(r)}</td><td>${isS ? fmt(r.lim) : ''}</td><td>${isS ? fmt(r.sl) : ''}</td><td>${isS ? fmt(r.tp) : ''}</td><td>${isS && dd != null ? (r.state === 'wait' ? Math.abs(dd).toFixed(1) + ' ATR' : (dd >= 0 ? '+' : '') + dd.toFixed(1) + 'R') : ''}</td><td>${tTxt(r)}</td></tr>`; }
   const mine = JR.list.filter(j => j.iv === st.interval), T = jrStats(mine), syms = [...new Set(mine.map(j => j.sym))];
@@ -1486,15 +1494,15 @@ function catInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v59 · Thanh công cụ gọn lại: hàng trên là mã + khung + giá, bên phải là 📥 Tín hiệu / 📋 Bảng setup / ⭐ Chiêu tốt nhất; Replay, chia màn hình, 🔔+ Nhiều chart, Sao lưu / Khôi phục / Xóa hết nằm trong \"⋯ Thêm\". Bảng setup và watchlist: SELL luôn đỏ ▼, BUY luôn xanh ▲.',
   'v58 · Giao diện rõ hơn theo góp ý nhóm: bảng "Kế hoạch vào lệnh" có nhãn ▼ SELL đỏ / ▲ BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP; xanh / đỏ chỉ còn nghĩa là chiều lệnh, luôn kèm mũi tên; thông báo tín hiệu có vạch màu theo chiều. Bấm "Chi tiết" để xem đầy đủ như cũ.',
   'v56 · ⚖ Đồng thuận (hàng nút chỉ báo trên chart): Supertrend của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không + đếm chỉ báo short / long ở khung đang xem. Bấm để xem chi tiết và kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.',
   'v54 · 👤 Đăng nhập (tuỳ chọn, góc trên bên phải): đăng nhập Google để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ tự đồng bộ sang máy khác. Không đăng nhập vẫn dùng như cũ.',
-  'v53 · 📥 Tín hiệu mới: danh sách tín hiệu tách khỏi bảng cài đặt, có số chưa đọc, lọc theo loại, bấm để mở đúng mã + khung. Nút cài đặt cũ đổi tên thành 🔔 Cài đặt tín hiệu.',
 ];
 function showNews(force) {
   if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
-  const d = el('div', { innerHTML: '<b>Có gì mới · ' + D.ver + '</b> <small>(bấm để đóng)</small><br>' + WHATSNEW.map(x => '• ' + x).join('<br>') }); d.style.cssText = 'max-width:560px;white-space:normal;line-height:1.45';
-  d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), 60000);
+  const d = el('div', { innerHTML: '<b>Có gì mới · ' + D.ver + '</b> <small>(bấm để đóng' + (force ? '' : ' · xem các bản trước: ⋯ → Có gì mới') + ')</small><br>' + (force ? WHATSNEW : WHATSNEW.slice(0, 1)).map(x => '• ' + x).join('<br>') }); d.style.cssText = 'max-width:560px;white-space:normal;line-height:1.45';
+  d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), force ? 60000 : 20000);
 }
 function toast(msg, sym, up) {
   const d = el('div', { textContent: msg }); if (up === true || up === false) d.className = up ? 'sg up' : 'sg dn'; d.onclick = () => { d.remove(); if (sym && sym !== st.symbol) setSymbol(sym); };
@@ -2569,6 +2577,15 @@ function syncInit() {
   syncPaint();
 }
 try { syncInit(); } catch (e) {}
+/* v59: thanh công cụ có thứ bậc — hàng 1: mã + khung + giá | tín hiệu / setup / chiêu ⭐ | cài đặt, tài khoản, ⋯; hàng 2: watchlist | chỉ báo nhanh + vẽ. Thứ ít dùng nằm trong "⋯ Thêm". */
+function moreInit() {
+  const b = $('#morebtn'), m = $('#more'); if (!b || !m) return; const close = () => { m.hidden = true; b.classList.remove('on'); };
+  b.onclick = e => { e.stopPropagation(); if (!m.hidden) return close(); m.hidden = false; b.classList.add('on'); const r = b.getBoundingClientRect(); m.style.top = r.bottom + 4 + 'px'; m.style.right = Math.max(6, innerWidth - r.right) + 'px'; };
+  m.addEventListener('click', e => { const t = e.target.closest('button'); if (t && t.id !== 'clr') close(); });
+  document.addEventListener('click', e => { if (!m.hidden && !m.contains(e.target) && e.target !== b) close(); });
+  const vb = $('#verbtn'); if (vb) vb.onclick = e => { if (e.target.id !== 'ver') showNews(true); };
+}
+try { moreInit(); } catch (e) {}
 try { const vEl = $('#ver'); if (vEl) vEl.onclick = () => showNews(true); if (!EMBED) setTimeout(() => showNews(false), 2500); } catch (e) {}
 requestAnimationFrame(frame);
 /* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
