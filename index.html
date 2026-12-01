@@ -282,7 +282,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
   <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
   <small>TDV</small>
-  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v60</span></button>
+  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v61</span></button>
 </div>
 <div id="toasts"></div>
 <script>/*!
@@ -340,6 +340,7 @@ const BYIV = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h':
 const FXNOTE = 'giá index forex của Bybit: không phải giá Exness, không có volume';
 const COLORS = ['#2f81f7', '#f85149', '#3fb950', '#d29922', '#a371f7', '#39c5cf', '#ff9bce', '#e6edf3'];
 const EMAS = { 20: '#d29922', 50: '#39c5cf', 200: '#a371f7' };
+let FIRSTVISIT = false; try { FIRSTVISIT = localStorage.getItem('tdv:settings') == null; } catch (e) {}
 const st = Object.assign({
   market: 'futures', symbol: 'BTCUSDT', interval: '1h', ema: [], magnet: false, color: COLORS[0], width: 2,
   favs: ['BTCUSDT', 'ETHUSDT', 'XAUUSDT', 'NVDAUSDT', 'SOLUSDT'],
@@ -361,6 +362,14 @@ const QS = new URLSearchParams(location.search), EMBED = QS.has('embed'), SLOT =
 const BEST = { symbol: 'VN30F1M', market: 'vn', interval: '1m', sig: { plan: true, aPlan: true, aSetup: true, htfBias: true, luxConf: true } };
 const applyBestState = () => { st.symbol = BEST.symbol; st.market = BEST.market; st.interval = BEST.interval; Object.assign(st.sig, BEST.sig); };
 if (QS.has('best') && !EMBED) applyBestState();
+/* v61: link theo nhóm khách — ?m=vn | fx | crypto (hoặc ?src=tên-bất-kỳ). Ghi nguồn ĐẦU TIÊN vào máy (tdv:src) để đơn 🛠 gửi kèm "Nguồn: …";
+   người mới (chưa có cài đặt) được mở sẵn đúng thứ nhóm đó cần. Không gửi gì đi đâu. */
+(() => { if (EMBED) return; const m = String(QS.get('m') || QS.get('src') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); if (!m) return;
+  if (!LS.get('tdv:src', '')) LS.set('tdv:src', m); if (!FIRSTVISIT) return;
+  if (m === 'vn') applyBestState();
+  else if (m === 'fx') { st.market = 'futures'; st.symbol = 'XAUUSDT'; st.interval = '15m'; }
+  else if (m === 'crypto') { st.market = 'futures'; st.symbol = 'BTCUSDT'; st.interval = '15m'; }
+  LS.set('tdv:settings', st); })();
 if (EMBED) {
   const d = LS.get('tdv:slot:' + SLOT, null) || { symbol: st.symbol, interval: [st.interval].concat(['1h', '15m', '5m', '4h', '1d'].filter(x => x !== st.interval))[SLOT] || st.interval };
   if (d.symbol) st.symbol = d.symbol; if (IV[d.interval]) st.interval = d.interval; document.body.classList.add('embed');
@@ -402,7 +411,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v60', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v61', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -2749,7 +2758,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var c=document.getElementById('tdvCafeSvc'); if(c) c.onclick=function(e){ e.preventDefault(); document.getElementById('tdvCafe').style.display='none'; tdvService(); };
   document.getElementById('svcGo').onclick=function(){
     var v=function(id){return (document.getElementById(id).value||'').trim()};
-    var t='[TDV] Đặt làm chiêu riêng\nCần: '+v('svcNeed')+'\nMã/khung: '+(v('svcSym')||'-')+'\nSetup: '+(v('svcRule')||'-');
+    var src=''; try{ src=JSON.parse(localStorage.getItem('tdv:src')||'""')||''; }catch(e){}
+    var t='[TDV] Đặt làm chiêu riêng\nCần: '+v('svcNeed')+'\nMã/khung: '+(v('svcSym')||'-')+'\nSetup: '+(v('svcRule')||'-')+(src?'\nNguồn: '+src:'');
     var done=function(){ window.open(FB,'_blank'); box.style.display='none'; };
     try{ navigator.clipboard.writeText(t).then(done,function(){ prompt('Chép nội dung này rồi dán vào Messenger:',t); done(); }); }
     catch(e){ prompt('Chép nội dung này rồi dán vào Messenger:',t); done(); }
