@@ -84,6 +84,11 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 .chip .wb{margin-left:5px;font-size:11px;padding:0 4px;border-radius:3px;background:#30363d;color:#8b949e}
 .chip .wb.w{background:#3d2e00;color:#f2cc60}.chip .wb.f{background:#033a16;color:#56d364}.chip .wb.x{opacity:.55}
 #wltab{position:absolute;right:10px;top:52px;z-index:8;background:#161b22f2;border:1px solid #6e5a1e;border-radius:6px;padding:6px 10px;font-size:12px;font-variant-numeric:tabular-nums;max-height:70%;overflow:auto;box-shadow:0 6px 18px #000a}
+#cat{position:absolute;left:10px;top:8px;z-index:9;width:min(760px,calc(100% - 20px));max-height:82%;overflow:auto;background:#161b22f7;border:1px solid #30363d;border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px #000c}
+#cat .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#cat .tabs button,#cat .subs button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:12px;padding:2px 10px;font-size:12px;cursor:pointer}#cat .tabs button.on,#cat .subs button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+#cat .subs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}#cat .subs button{font-size:11px;padding:1px 8px}#cat input{background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:4px;padding:3px 8px;width:180px;font-size:12px}
+#cat .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:3px}#cat .it>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}#cat .it>span:last-child{flex:none}#cat .it{display:flex;justify-content:space-between;gap:6px;padding:3px 7px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden}#cat .it:hover{background:#21262d}
+#cat .it b{font-weight:600}#cat .it small{color:#8b949e;overflow:hidden;text-overflow:ellipsis}#cat .up{color:#56d364}#cat .dn{color:#ff7b72}#cat .note{color:#8b949e;margin:4px 0}
 #wltab table{border-collapse:collapse}#wltab td,#wltab th{padding:2px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #21262d}#wltab td:first-child,#wltab th:first-child{text-align:left}
 #wltab td:nth-child(2),#wltab th:nth-child(2){text-align:left}#wltab tr.r{cursor:pointer}#wltab tr.r:hover{background:#21262d}#wltab .ok{color:#56d364}#wltab .bad{color:#ff7b72}#wltab .w{color:#f2cc60}#wltab small{color:#8b949e}
 #wltab button{background:#3d2e00;border:1px solid #d29922;color:#f2cc60;border-radius:4px;padding:1px 8px;font-size:12px;cursor:pointer;margin-left:6px}#plan button{pointer-events:auto;background:#3d2e00;border:1px solid #d29922;color:#f2cc60;border-radius:4px;padding:1px 8px;font-size:12px;cursor:pointer;margin-left:6px}#plan button:disabled{opacity:.6;cursor:default}#plan .bad{color:#ff7b72;font-weight:600}#plan .ok{color:#56d364;font-weight:600}#plan small{color:#8b949e}
@@ -102,6 +107,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 <div class="bar">
   <input id="sym" list="symlist" spellcheck="false" autocomplete="off" title="Gõ mã rồi Enter">
   <datalist id="symlist"></datalist>
+  <button class="btn" id="catbtn" title="Danh mục: xem được những mã gì, chia theo nhóm (crypto, cổ phiếu, ETF & chỉ số, hàng hoá, forex, phái sinh VN)">📚 Danh mục</button>
   <button class="btn" id="fav" title="Thêm / bỏ khỏi danh sách nhanh">☆</button>
   <select id="market" title="Nguồn dữ liệu">
     <option value="futures">Binance Futures</option>
@@ -138,7 +144,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v51</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v52</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -155,6 +161,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <div id="trail" hidden></div>
     <div id="plan" hidden></div>
     <div id="wltab" hidden></div>
+    <div id="cat" hidden></div>
     <div id="hint" hidden></div>
     <div id="ivbox" hidden></div>
     <div id="cd" hidden></div>
@@ -367,7 +374,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v51', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v52', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1396,6 +1403,57 @@ function beep(up) {
     });
   } catch (e) {}
 }
+/* v52: 📚 DANH MỤC — liệt kê mọi mã xem được, chia nhóm kiểu Binance (đọc exchangeInfo + ticker 24h của Binance Futures: 2 request, nhớ 10 phút), kèm forex (Bybit index) và phái sinh VN. */
+const CAT = { t: 0, items: [], tab: 'top', sub: '', q: '', busy: false, err: '' };
+const CATNAME = { QQQ: 'Nasdaq-100 (quỹ QQQ)', SPY: 'S&P 500 (quỹ SPY)', IWM: 'Russell 2000 (quỹ IWM)', TQQQ: 'Nasdaq ×3', SQQQ: 'Nasdaq −3×', SOXL: 'Bán dẫn ×3', SOXS: 'Bán dẫn −3×', UVXY: 'VIX ×1,5', EWY: 'Hàn Quốc (quỹ EWY)', KORU: 'Hàn Quốc ×3', BTCDOM: 'Tỷ trọng BTC', ALL: 'Chỉ số cả sàn',
+  XAU: 'Vàng', XAG: 'Bạc', CL: 'Dầu WTI', BZ: 'Dầu Brent', NATGAS: 'Khí tự nhiên', XPT: 'Bạch kim', XPD: 'Palladium', COPPER: 'Đồng', PAXG: 'Vàng (token PAXG)', XAUT: 'Vàng (token XAUT)',
+  NVDA: 'Nvidia', TSLA: 'Tesla', AAPL: 'Apple', MSFT: 'Microsoft', GOOGL: 'Google', AMZN: 'Amazon', META: 'Meta', AMD: 'AMD', INTC: 'Intel', MU: 'Micron', AVGO: 'Broadcom', TSM: 'TSMC', PLTR: 'Palantir', COIN: 'Coinbase', MSTR: 'Strategy', HOOD: 'Robinhood', ORCL: 'Oracle', BABA: 'Alibaba', NKE: 'Nike',
+  SKHYNIX: 'SK Hynix', SAMSUNG: 'Samsung', HYUNDAI: 'Hyundai', NAVER: 'Naver', TENCENT: 'Tencent', XIAOMI: 'Xiaomi', MEITUAN: 'Meituan', BYD: 'BYD', POPMART: 'Pop Mart', KUAISHOU: 'Kuaishou', OPENAI: 'OpenAI (pre-IPO)' };
+const CATETF = new Set(['QQQ', 'SPY', 'IWM', 'TQQQ', 'SQQQ', 'SOXL', 'SOXS', 'UVXY', 'EWY', 'KORU']);
+const CATTABS = [['top', '🔥 Sôi động'], ['fav', '⭐ Yêu thích'], ['crypto', 'Crypto'], ['etf', 'ETF & chỉ số'], ['us', 'Cổ phiếu Mỹ'], ['asia', 'Cổ phiếu châu Á'], ['cmd', 'Hàng hoá'], ['fx', 'Forex'], ['vn', 'Phái sinh VN'], ['pre', 'Pre-IPO']];
+function catGroup(x) { const u = x.underlyingType || '', b = x.baseAsset || x.symbol.replace(/USDT$/, '');
+  if (x.contractType && !/PERPETUAL/.test(x.contractType)) return null;                       // bỏ hợp đồng quý
+  if (u === 'COMMODITY') return 'cmd'; if (u === 'PREMARKET') return 'pre'; if (u === 'FX') return 'fx'; if (/^(KR|HK|CN)_EQUITY$/.test(u)) return 'asia';
+  if (u === 'EQUITY') return CATETF.has(b) ? 'etf' : 'us'; if (u === 'INDEX') return 'etf'; return 'crypto'; }
+async function catLoad() {
+  if (CAT.busy || Date.now() - CAT.t < 600000) return; CAT.busy = true; CAT.err = ''; catRender();
+  try { await wlGate(); const ex = await getJSON(SRC.futures.rest, '/exchangeInfo'); await wlGate(); const tk = await getJSON(SRC.futures.rest, '/ticker/24hr');
+    const T = new Map(tk.map(x => [x.symbol, x])), items = [];
+    for (const x of ex.symbols) { if (x.status !== 'TRADING' || x.quoteAsset !== 'USDT') continue; const g = catGroup(x); if (!g) continue; const b = x.symbol.replace(/USDT$/, ''), t = T.get(x.symbol) || {};
+      items.push({ g, sym: x.symbol, mk: 'futures', b, name: CATNAME[b] || '', sub: g === 'crypto' ? ((x.underlyingSubType || []).find(z => z !== 'Crypto') || 'Khác') : '', vol: +t.quoteVolume || 0, chg: t.priceChangePercent != null ? +t.priceChangePercent : null }); }
+    for (const [s, n] of [['EURUSD', 'Euro / Đô la'], ['GBPUSD', 'Bảng Anh / Đô la'], ['USDJPY', 'Đô la / Yên']]) items.push({ g: 'fx', sym: s, mk: 'fx', b: s, name: n + ' · giá index Bybit', sub: '', vol: 0, chg: null });
+    for (const [s, n] of [['VN30F1M', 'Hợp đồng tháng gần nhất'], ['VN30F2M', 'Hợp đồng tháng kế'], ['VN30F1Q', 'Hợp đồng quý gần'], ['VN30F2Q', 'Hợp đồng quý kế'], ['VN30', 'Chỉ số VN30 cơ sở']]) items.push({ g: 'vn', sym: s, mk: 'vn', b: s, name: n, sub: '', vol: 0, chg: null });
+    CAT.items = items; CAT.t = Date.now();
+  } catch (e) { CAT.err = 'Không tải được danh mục từ Binance: ' + (e.message || e); wlCheckHttp(e); }
+  finally { CAT.busy = false; catRender(); }
+}
+function catRender() {
+  const box = $('#cat'); if (!box || box.hidden) return; const esc = v => String(v).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+  const cnt = g => g === 'fav' ? st.favs.length : g === 'top' ? '' : CAT.items.filter(i => i.g === g).length;
+  let list = CAT.tab === 'fav' ? st.favs.map(s => CAT.items.find(i => i.sym === s) || { g: '', sym: s, mk: '', b: s.replace(/USDT$/, ''), name: '', sub: '', vol: 0, chg: null })
+    : CAT.tab === 'top' ? [...CAT.items].sort((a, b) => b.vol - a.vol).slice(0, 48) : CAT.items.filter(i => i.g === CAT.tab);
+  const subs = CAT.tab === 'crypto' ? [...new Set(list.map(i => i.sub))].sort((a, b) => list.filter(i => i.sub === b).length - list.filter(i => i.sub === a).length) : [];
+  if (CAT.tab === 'crypto' && CAT.sub) list = list.filter(i => i.sub === CAT.sub);
+  const q = CAT.q.trim().toUpperCase(); if (q) list = (CAT.tab === 'fav' ? list : CAT.items).filter(i => i.b.includes(q) || i.name.toUpperCase().includes(q));
+  if (CAT.tab !== 'fav' && CAT.tab !== 'top' || q) list = [...list].sort((a, b) => b.vol - a.vol);
+  const note = { etf: 'Giá theo quỹ ETF trên Binance, không phải điểm chỉ số (hình nến và cấu trúc giống nhau, khác thang giá).', fx: 'EURUSD, GBPUSD, USDJPY lấy giá index của Bybit (không có volume); USDBRL là hợp đồng trên Binance. Không phải giá Exness.', vn: 'Dữ liệu VNDirect, cập nhật 5 giây/lần.', us: 'Hợp đồng theo giá cổ phiếu Mỹ trên Binance (TradFi), giao dịch gần 24/5.', asia: 'Hợp đồng theo giá cổ phiếu Hàn / Hồng Kông / Trung Quốc trên Binance.', pre: 'Hợp đồng trước niêm yết: giá rất dễ giật, thanh khoản mỏng.', top: '48 mã có khối lượng 24h lớn nhất trên Binance Futures, mọi nhóm.' }[CAT.tab] || '';
+  box.innerHTML = `<div class="tabs">${CATTABS.map(([k, n]) => `<button data-tab="${k}" class="${CAT.tab === k && !q ? 'on' : ''}">${n}${cnt(k) !== '' ? ' <small>' + cnt(k) + '</small>' : ''}</button>`).join('')}
+    <input id="catq" placeholder="Tìm mã hoặc tên…" value="${esc(CAT.q)}"> <button data-tab="_close" style="margin-left:auto">✕</button></div>`
+    + (subs.length > 1 && !q ? `<div class="subs"><button data-sub="" class="${CAT.sub ? '' : 'on'}">Tất cả</button>${subs.map(sb => `<button data-sub="${esc(sb)}" class="${CAT.sub === sb ? 'on' : ''}">${esc(sb)}</button>`).join('')}</div>` : '')
+    + (CAT.busy ? '<div class="note">Đang tải danh mục…</div>' : CAT.err ? `<div class="note">${esc(CAT.err)}</div>` : '')
+    + (note && !q ? `<div class="note">${note}</div>` : '')
+    + `<div class="grid">${list.slice(0, 400).map(i => `<div class="it" data-sym="${esc(i.sym)}" data-mk="${i.mk}" title="${esc(i.sym)}${i.vol ? ' · khối lượng 24h ' + fmtVol(i.vol) + ' USDT' : ''}"><span><b>${esc(i.b)}</b> <small>${esc(i.name)}</small></span>${i.chg != null ? `<span class="${i.chg >= 0 ? 'up' : 'dn'}">${i.chg >= 0 ? '+' : ''}${i.chg.toFixed(1)}%</span>` : ''}</div>`).join('') || '<div class="note">Không có mã nào khớp.</div>'}</div>`;
+  const qi = $('#catq'); if (qi) { qi.oninput = () => { CAT.q = qi.value; const p = qi.selectionStart; catRender(); const n = $('#catq'); if (n) { n.focus(); n.setSelectionRange(p, p); } }; }
+}
+function catInit() {
+  const box = $('#cat'), btn = $('#catbtn'); if (!box || !btn) return;
+  btn.onclick = () => { box.hidden = !box.hidden; btn.classList.toggle('on', !box.hidden); if (!box.hidden) { catRender(); catLoad(); setTimeout(() => { const n = $('#catq'); if (n) n.focus(); }, 50); } };
+  box.onclick = ev => { const t = ev.target.closest('[data-tab],[data-sub],[data-sym]'); if (!t) return;
+    if (t.dataset.tab === '_close') { box.hidden = true; btn.classList.remove('on'); return; }
+    if (t.dataset.tab) { CAT.tab = t.dataset.tab; CAT.sub = ''; CAT.q = ''; catRender(); return; }
+    if (t.dataset.sub != null && !t.dataset.sym) { CAT.sub = t.dataset.sub; catRender(); return; }
+    if (t.dataset.sym) { const mk = t.dataset.mk; if (mk === 'futures' && st.market !== 'futures') st.market = 'futures'; box.hidden = true; btn.classList.remove('on'); setSymbol(t.dataset.sym); } };
+}
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [
   'v46 · Điểm vào (LIMIT/SL/TP) chỉ hiện ở mã có test ĐẠT — hiện chỉ VN30F1M 1m. Mã khác: khung "Bối cảnh" (bias các khung + CHoCH/BOS gần nhất). Thử: bấm BTCUSDT.',
@@ -1403,6 +1461,7 @@ const WHATSNEW = [
   'v47–48 · Nhật ký chiêu ⭐ tự BÙ mọi setup VN30F1M từ 30/11 dù lúc đó không mở TDV (xem cuối Bảng setup).',
   'v49 · Gõ được NDQ / USTECH100 / NQ / ES / US2000. US30 đã gỡ: mã DIAUSDT trên Binance là coin DIA, không phải Dow Jones.',
   'v51 · Gõ sai mã (vd NQD) không còn làm trống chart: TDV quay về mã đang xem và gợi ý mã gần giống, bấm vào gợi ý để mở.',
+  'v52 · 📚 Danh mục (cạnh ô mã): mọi mã xem được, chia nhóm Crypto / ETF & chỉ số / Cổ phiếu Mỹ / châu Á / Hàng hoá / Forex / Phái sinh VN, có tìm theo tên.',
 ];
 function showNews(force) {
   if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
@@ -2273,6 +2332,7 @@ for (const m of st.mas) addMASeries(m);
 renderMAList(); syncUI();
 window.__tdv = { aplusCheck, luxRange, APLUS, planFor, JR, jrTrack, jrStats, WL, wlInfo, renderFavs, renderWlTab, planBacktest, demoBars, runScan, PLAN, calcPlan, st, D, candle, S, rp, chop, fireRaw, OBH, obh1Signals, TR, swingPivots, X1, x1Calc, x1Resolve, x1Run, obh1Resolve, obh1Run, EMBED, SLOT, calcIFVG, calcMACD, calcVWAP, calcSessions, get rsiArr() { return rsiArr; }, get ifvg() { return ifvg; }, get sess() { return sess; }, get macdArr() { return macdArr; }, get lower() { return lower; }, calcSMC, get smc() { return smc; }, maSeries, calcST, calcMS, fire, runScan, get msEv() { return msEv; }, get stArr() { return stArr; }, get drawings() { return drawings; }, get bars() { return bars; }, V, chart };
 load(); loadSymbols();
+try { catInit(); } catch (e) {}
 try { const vEl = $('#ver'); if (vEl) vEl.onclick = () => showNews(true); if (!EMBED) setTimeout(() => showNews(false), 2500); } catch (e) {}
 requestAnimationFrame(frame);
 /* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
