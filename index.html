@@ -138,7 +138,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver">v49</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v50</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -367,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v49', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v50', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1380,6 +1380,18 @@ function beep(up) {
     });
   } catch (e) {}
 }
+/* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
+const WHATSNEW = [
+  'v46 · Điểm vào (LIMIT/SL/TP) chỉ hiện ở mã có test ĐẠT — hiện chỉ VN30F1M 1m. Mã khác: khung "Bối cảnh" (bias các khung + CHoCH/BOS gần nhất). Thử: bấm BTCUSDT.',
+  'v46 · 📋 Bảng setup có thêm cột Bias và Cấu trúc cho mọi mã; nhãn mũi tên ↑↓ trên dãy mã (hiện sau ~1 phút quét).',
+  'v47–48 · Nhật ký chiêu ⭐ tự BÙ mọi setup VN30F1M từ 30/11 dù lúc đó không mở TDV (xem cuối Bảng setup).',
+  'v49 · Gõ được NDQ / USTECH100 / NQ / ES / US2000. US30 đã gỡ: mã DIAUSDT trên Binance là coin DIA, không phải Dow Jones.',
+];
+function showNews(force) {
+  if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
+  const d = el('div', { innerHTML: '<b>Có gì mới · ' + D.ver + '</b> <small>(bấm để đóng)</small><br>' + WHATSNEW.map(x => '• ' + x).join('<br>') }); d.style.cssText = 'max-width:560px;white-space:normal;line-height:1.45';
+  d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), 60000);
+}
 function toast(msg, sym) {
   const d = el('div', { textContent: msg }); d.onclick = () => { d.remove(); if (sym && sym !== st.symbol) setSymbol(sym); };
   $('#toasts').append(d); setTimeout(() => d.remove(), 15000);
@@ -2244,6 +2256,7 @@ for (const m of st.mas) addMASeries(m);
 renderMAList(); syncUI();
 window.__tdv = { aplusCheck, luxRange, APLUS, planFor, JR, jrTrack, jrStats, WL, wlInfo, renderFavs, renderWlTab, planBacktest, demoBars, runScan, PLAN, calcPlan, st, D, candle, S, rp, chop, fireRaw, OBH, obh1Signals, TR, swingPivots, X1, x1Calc, x1Resolve, x1Run, obh1Resolve, obh1Run, EMBED, SLOT, calcIFVG, calcMACD, calcVWAP, calcSessions, get rsiArr() { return rsiArr; }, get ifvg() { return ifvg; }, get sess() { return sess; }, get macdArr() { return macdArr; }, get lower() { return lower; }, calcSMC, get smc() { return smc; }, maSeries, calcST, calcMS, fire, runScan, get msEv() { return msEv; }, get stArr() { return stArr; }, get drawings() { return drawings; }, get bars() { return bars; }, V, chart };
 load(); loadSymbols();
+try { const vEl = $('#ver'); if (vEl) vEl.onclick = () => showNews(true); if (!EMBED) setTimeout(() => showNews(false), 2500); } catch (e) {}
 requestAnimationFrame(frame);
 /* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
 function arInit(){
