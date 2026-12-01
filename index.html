@@ -19,6 +19,7 @@ button,select,input{font:inherit;color:inherit}
 .btn:disabled{opacity:.35;cursor:default}
 #feedbtn,#wlbtn,#bestbtn{border-color:var(--line)}#feedbtn{font-weight:600}
 #more{position:fixed;z-index:30;min-width:230px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px;box-shadow:0 8px 24px #000c;display:flex;flex-direction:column;gap:2px}#more .btn{display:block;width:100%;text-align:left;padding:6px 10px}#more small{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px 2px}#more label{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;gap:10px}#more #ver{color:inherit;font-size:inherit}
+#onb{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:40;width:min(360px,calc(100% - 24px));background:#161b22;border:1px solid #2b4a78;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px #000d;line-height:1.5}#onb small{color:var(--mut);display:block}#onb b{font-size:15px}#onb p{margin:6px 0 10px}#onb .row{display:flex;justify-content:space-between}#onb button{background:#21262d;border:1px solid #30363d;border-radius:6px;padding:5px 14px;cursor:pointer}#onb button.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}.onbhl{outline:2px solid #1f6feb!important;outline-offset:2px;border-radius:6px}
 @media (max-width:760px){.bar{gap:4px;padding:4px 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar>*{flex:none}.bar .sp{flex:none;width:6px}#favs{flex-wrap:nowrap!important}#toasts{left:8px;right:8px;bottom:8px;align-items:stretch}#toasts div{max-width:none}#indbar button.off{display:none}.sep{display:none}#status{display:none}#plan{max-width:calc(100% - 20px);font-size:12px}#indbar{max-width:calc(100% - 20px)}#sym{width:96px}#cafebtn,#svcbtn{font-size:12px;padding:3px 6px}}
 #sym{width:120px;background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-weight:600;text-transform:uppercase}
 #sym:focus{outline:1px solid var(--acc)}
@@ -58,6 +59,8 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #sigp{width:270px;background:var(--panel);border-left:1px solid var(--line);padding:10px 12px;overflow:auto;font-size:12px}
 #sigp h4{margin:12px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
 #sigp h4:first-child{margin-top:0}
+#sigtabs{display:flex;gap:4px;margin:-2px 0 10px;position:sticky;top:-10px;background:var(--panel);padding:8px 0 6px;z-index:2;border-bottom:1px solid var(--line)}#sigtabs button{flex:1;background:#161b22;border:1px solid var(--line);border-radius:5px;padding:4px 2px;cursor:pointer;font-size:11px;color:var(--mut)}#sigtabs button.on{background:#1f2a3a;border-color:#2b4a78;color:#79b8ff;font-weight:600}
+#sigp .note.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}#sigp .note.cl::after{content:''}#sigp .note.more{cursor:pointer}#sigp .pane>h4:first-child{margin-top:0}
 #sigp label{display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer}
 #sigp .row{display:flex;align-items:center;gap:6px;margin:4px 0 8px 22px;color:var(--mut)}
 #sigp input[type=number]{width:56px}
@@ -76,7 +79,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #feed .ls{flex:1;overflow:auto;padding:4px 6px}#feed .ft{padding:5px 10px;border-top:1px solid #21262d;color:#8b949e;display:flex;justify-content:space-between}#feed .ft a{color:#58a6ff;cursor:pointer}
 #feed .c{position:relative;margin:4px 0;padding:6px 8px 6px 11px;border-radius:6px;background:#0d1117;border:1px solid #21262d;cursor:pointer}#feed .c:hover{border-color:#388bfd}
 #feed .c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:6px 0 0 6px;background:#6e7681}#feed .c.up::before{background:#3fb950}#feed .c.dn::before{background:#f85149}
-#feed .c.new{background:#12203a;border-color:#1f6feb66}#feed .c.mu{opacity:.55}#feed .r1{display:flex;align-items:center;gap:6px}#feed .r1 b{font-size:13px}#feed .r1 .t{margin-left:auto;color:#8b949e;font-size:11px;white-space:nowrap}
+#feed .c.new{background:#12203a;border-color:#1f6feb66}#feed .c.su{border-color:#6e5a1e}#feed .tag.d{font-weight:700;font-size:11px}#feed .c.mu{opacity:.55}#feed .r1{display:flex;align-items:center;gap:6px}#feed .r1 b{font-size:13px}#feed .r1 .t{margin-left:auto;color:#8b949e;font-size:11px;white-space:nowrap}
 #feed .tag{font-size:10px;padding:0 6px;border-radius:8px;background:#21262d;color:#c9d1d9;white-space:nowrap}#feed .tag.setup{background:#3d2e00;color:#f2cc60}#feed .tag.up{background:#033a16;color:#56d364}#feed .tag.dn{background:#490202;color:#ff7b72}
 #feed .r2{margin-top:3px;color:#c9d1d9;line-height:1.4;word-break:break-word}#feed .r2 small{color:#8b949e}#feed .day{margin:8px 2px 2px;color:#8b949e;font-size:11px;text-transform:uppercase;letter-spacing:.04em}#feed .empty{padding:24px 10px;text-align:center;color:#8b949e;line-height:1.6}
 #toasts{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -266,7 +269,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <input class="full" id="tgthread" type="text" placeholder="Topic ID (bỏ trống nếu không dùng)" autocomplete="off">
     <button class="btn" id="tgtest" type="button">Gửi thử</button> <span class="note" id="tgst"></span>
     <div class="note">Token chỉ lưu trong trình duyệt này, không nằm trong file sao lưu.</div>
-    <div class="note">Danh sách tín hiệu đã nổ nằm ở nút <b>📥 Tín hiệu mới</b> trên thanh công cụ.</div>
+    <div class="note">Danh sách tín hiệu đã nổ nằm ở nút <b>📥 Tín hiệu</b> trên thanh công cụ.</div>
   </aside>
 </div>
 <div id="more" hidden>
@@ -279,7 +282,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
   <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
   <small>TDV</small>
-  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v59</span></button>
+  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v60</span></button>
 </div>
 <div id="toasts"></div>
 <script>/*!
@@ -399,7 +402,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v59', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v60', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1494,13 +1497,14 @@ function catInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v60 · ⚙ Cài đặt chia 4 tab (Chỉ báo · Cảnh báo · Kênh báo · Thử nghiệm), ghi chú dài thu gọn — bấm để mở. 📥 Tín hiệu: mỗi thẻ có nhãn ▲ LONG / ▼ SHORT ở đầu, thẻ setup viền vàng.',
   'v59 · Thanh công cụ gọn lại: hàng trên là mã + khung + giá, bên phải là 📥 Tín hiệu / 📋 Bảng setup / ⭐ Chiêu tốt nhất; Replay, chia màn hình, 🔔+ Nhiều chart, Sao lưu / Khôi phục / Xóa hết nằm trong \"⋯ Thêm\". Bảng setup và watchlist: SELL luôn đỏ ▼, BUY luôn xanh ▲.',
   'v58 · Giao diện rõ hơn theo góp ý nhóm: bảng "Kế hoạch vào lệnh" có nhãn ▼ SELL đỏ / ▲ BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP; xanh / đỏ chỉ còn nghĩa là chiều lệnh, luôn kèm mũi tên; thông báo tín hiệu có vạch màu theo chiều. Bấm "Chi tiết" để xem đầy đủ như cũ.',
   'v56 · ⚖ Đồng thuận (hàng nút chỉ báo trên chart): Supertrend của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không + đếm chỉ báo short / long ở khung đang xem. Bấm để xem chi tiết và kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.',
-  'v54 · 👤 Đăng nhập (tuỳ chọn, góc trên bên phải): đăng nhập Google để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ tự đồng bộ sang máy khác. Không đăng nhập vẫn dùng như cũ.',
 ];
 function showNews(force) {
-  if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
+  const seen = LS.get('tdv:seenVer', ''); if (!force && seen === D.ver) return; LS.set('tdv:seenVer', D.ver);
+  if (!force && !seen) { try { onboard(); } catch (e) {} return; }
   const d = el('div', { innerHTML: '<b>Có gì mới · ' + D.ver + '</b> <small>(bấm để đóng' + (force ? '' : ' · xem các bản trước: ⋯ → Có gì mới') + ')</small><br>' + (force ? WHATSNEW : WHATSNEW.slice(0, 1)).map(x => '• ' + x).join('<br>') }); d.style.cssText = 'max-width:560px;white-space:normal;line-height:1.45';
   d.onclick = () => d.remove(); $('#toasts').append(d); setTimeout(() => d.remove(), force ? 60000 : 20000);
 }
@@ -1530,14 +1534,14 @@ function renderLog() {
   const esc = v => String(v == null ? '' : v).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
   let list = sigLog.map((it, i) => ({ it, i })).filter(({ it }) => (FEED.f === 'all' || feedCat(it) === FEED.f) && (!FEED.only || it.sym === st.symbol));
   const cnt = k => sigLog.filter(it => (k === 'all' || feedCat(it) === k) && (!FEED.only || it.sym === st.symbol)).length;
-  let h = `<div class="hd"><span class="x" data-a="close">✕</span><b>📥 Tín hiệu mới</b> <small style="color:#8b949e">· mới nhất ở trên · bấm để mở chart</small>
+  let h = `<div class="hd"><span class="x" data-a="close">✕</span><b>📥 Tín hiệu</b> <small style="color:#8b949e">· mới nhất ở trên · bấm để mở chart</small>
     <div class="fl">${FEEDF.map(([k, n]) => `<button data-f="${k}" class="${FEED.f === k ? 'on' : ''}">${n} ${cnt(k) || ''}</button>`).join('')}<button data-a="only" class="${FEED.only ? 'on' : ''}" title="Chỉ hiện tín hiệu của mã đang mở">Chỉ ${esc(st.symbol.replace(/USDT$/, ''))}</button></div></div><div class="ls">`;
-  if (!list.length) h += `<div class="empty">${sigLog.length ? 'Không có tín hiệu nào khớp bộ lọc.' : 'Chưa có tín hiệu nào.<br>Tín hiệu hiện ở đây khi nến đóng và TDV đang mở.<br>Chọn loại muốn báo ở <b>🔔 Cài đặt tín hiệu</b>, nhiều mã cùng lúc ở <b>🔔+ Nhiều chart</b>.'}</div>`;
+  if (!list.length) h += `<div class="empty">${sigLog.length ? 'Không có tín hiệu nào khớp bộ lọc.' : 'Chưa có tín hiệu nào.<br>Tín hiệu hiện ở đây khi nến đóng và TDV đang mở.<br>Chọn loại muốn báo ở <b>⚙ Cài đặt</b>, nhiều mã cùng lúc ở <b>⋯ → 🔔+ Nhiều chart</b>.'}</div>`;
   let day = '';
   for (const { it, i } of list) { const d = new Date(it.at).toLocaleDateString(); if (d !== day) { day = d; h += `<div class="day">${d === new Date().toLocaleDateString() ? 'Hôm nay' : d}</div>`; }
     const T = FEEDTYPE[it.type], dir = it.up === true ? 'up' : it.up === false ? 'dn' : '', isNew = it.at > FEED.shown && !it.mu;
     if (it.type) { const body = it.text || ((it.type === 'ST' ? 'Supertrend đảo' : it.type) + (it.up ? ' TĂNG' : ' GIẢM'));
-      h += `<div class="c ${dir} ${isNew ? 'new' : ''} ${it.mu ? 'mu' : ''}" data-i="${i}"><div class="r1"><b>${esc(it.sym.replace(/USDT$/, ''))}</b><span class="tag">${esc(it.tf || '')}</span><span class="tag ${T && T[1] ? T[1] : dir}">${esc(T ? T[0] : it.type)}${it.up === true ? ' ↑' : it.up === false ? ' ↓' : ''}</span>${it.mu ? '<span class="tag" title="Đang đi ngang nên không báo âm thanh / Telegram">🔇</span>' : ''}<span class="t" title="${esc(new Date(it.at).toLocaleString())}">${feedAgo(it.at)}</span></div><div class="r2">${esc(body)}${it.price != null && it.price !== '' ? ` <small>@ ${esc(it.price)}</small>` : ''}</div></div>`; }
+      h += `<div class="c ${dir} ${isNew ? 'new' : ''} ${it.mu ? 'mu' : ''} ${T && T[1] === 'setup' ? 'su' : ''}" data-i="${i}"><div class="r1">${dir ? `<span class="tag ${dir} d">${it.up ? '▲ LONG' : '▼ SHORT'}</span>` : ''}<b>${esc(it.sym.replace(/USDT$/, ''))}</b><span class="tag">${esc(it.tf || '')}</span><span class="tag ${T && T[1] ? T[1] : ''}">${esc(T ? T[0] : it.type)}</span>${it.mu ? '<span class="tag" title="Đang đi ngang nên không báo âm thanh / Telegram">🔇</span>' : ''}<span class="t" title="${esc(new Date(it.at).toLocaleString())}">${feedAgo(it.at)}</span></div><div class="r2">${esc(body)}${it.price != null && it.price !== '' ? ` <small>@ ${esc(it.price)}</small>` : ''}</div></div>`; }
     else h += `<div class="c ${/🟢/.test(it.msg) ? 'up' : /🔴/.test(it.msg) ? 'dn' : ''}" data-i="${i}"><div class="r1"><b>${esc(it.sym.replace(/USDT$/, ''))}</b><span class="t">${feedAgo(it.at)}</span></div><div class="r2">${esc(it.msg.replace(/^(🔇 )?[🟢🔴🕒] ?/u, ''))}</div></div>`; }
   h += `</div><div class="ft"><span>${sigLog.length} tín hiệu (giữ 200 gần nhất)</span><span><a data-a="set">Cài đặt</a> · <a data-a="clear">Xoá hết</a></span></div>`;
   const sc = box.querySelector('.ls'), top = sc ? sc.scrollTop : 0; box.innerHTML = h; const sc2 = box.querySelector('.ls'); if (sc2) sc2.scrollTop = top;
@@ -2586,6 +2590,32 @@ function moreInit() {
   const vb = $('#verbtn'); if (vb) vb.onclick = e => { if (e.target.id !== 'ver') showNews(true); };
 }
 try { moreInit(); } catch (e) {}
+/* v60: bảng ⚙ Cài đặt chia 4 tab (trước là một cột dài ~60 dòng) + ghi chú dài thu còn 2 dòng, bấm để mở. Không đổi id / data-k nào. */
+function sigTabsInit() {
+  const p = $('#sigp'); if (!p || p.querySelector('#sigtabs')) return;
+  const MAP = [['ind', 'Chỉ báo', ['Chỉ báo trên chart', 'Đường MA']], ['al', 'Cảnh báo', ['Báo khi nến đóng', 'Lọc thị trường đi ngang']], ['ch', 'Kênh báo', ['Kênh báo']], ['lab', 'Thử nghiệm', []]];
+  const panes = {}; for (const [k] of MAP) { panes[k] = el('div', { className: 'pane' }); panes[k].dataset.pane = k; }
+  let cur = 'ind'; for (const n of [...p.childNodes]) { if (n.nodeType === 1 && n.tagName === 'H4') { const t = n.textContent.trim(), m = MAP.find(x => x[2].includes(t)); cur = m ? m[0] : 'lab'; } panes[cur].append(n); }
+  const tabs = el('div', { id: 'sigtabs' }); let on = LS.get('tdvui:sigtab', 'ind'); if (!panes[on]) on = 'ind';
+  const show = k => { on = k; LS.set('tdvui:sigtab', k); for (const [x] of MAP) panes[x].hidden = x !== k; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === k)); p.scrollTop = 0; };
+  for (const [k, name] of MAP) { const b = el('button', { textContent: name, type: 'button' }); b.dataset.tab = k; b.onclick = () => show(k); tabs.append(b); }
+  p.append(tabs); for (const [k] of MAP) p.append(panes[k]); show(on);
+  p.querySelectorAll('.note:not([id])').forEach(n => { if (n.tagName !== 'DIV' || n.textContent.length < 110) return; n.classList.add('cl'); n.title = 'Bấm để xem hết / thu gọn'; n.onclick = () => n.classList.toggle('cl'); });
+}
+try { sigTabsInit(); } catch (e) {}
+/* v60: lần đầu mở TDV — 3 bước chỉ chỗ, thay cho hộp chữ "Có gì mới" */
+function onboard() {
+  const S = [['#sym', 'Chọn thứ muốn xem', 'Gõ mã rồi Enter, hoặc bấm 📚 Danh mục để xem mọi mã có sẵn: crypto, vàng, cổ phiếu Mỹ, phái sinh VN.'],
+    ['#plan', 'Bảng góc dưới: đọc trong một cái liếc', 'Xanh ▲ = LONG, đỏ ▼ = SHORT. Nhãn đầu dòng cho biết chiều và trạng thái; bấm "Chi tiết" khi muốn đọc kỹ.'],
+    ['#feedbtn', 'Tín hiệu và cài đặt', '📥 Tín hiệu giữ mọi cảnh báo vừa nổ. ⚙ Cài đặt để chọn chỉ báo và loại cảnh báo. Thứ ít dùng nằm trong ⋯.']];
+  let i = 0, hl = null; const box = el('div', { id: 'onb' }); document.body.append(box);
+  const done = () => { if (hl) hl.classList.remove('onbhl'); box.remove(); };
+  const draw = () => { if (hl) hl.classList.remove('onbhl'); const [sel, t, d] = S[i]; hl = $(sel); if (hl && !hl.hidden) hl.classList.add('onbhl'); box.textContent = '';
+    box.append(el('small', { textContent: `Làm quen · ${i + 1}/${S.length}` }), el('b', { textContent: t }), el('p', { textContent: d }));
+    const row = el('div', { className: 'row' }); row.append(el('button', { textContent: 'Bỏ qua', onclick: done }), el('button', { className: 'go', textContent: i === S.length - 1 ? 'Xong' : 'Tiếp', onclick: () => { if (++i >= S.length) done(); else draw(); } })); box.append(row); };
+  draw();
+}
+
 try { const vEl = $('#ver'); if (vEl) vEl.onclick = () => showNews(true); if (!EMBED) setTimeout(() => showNews(false), 2500); } catch (e) {}
 requestAnimationFrame(frame);
 /* v44: 🔔+ cảnh báo nền nhiều chart (request Do Hiep 30/11) */
