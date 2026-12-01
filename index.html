@@ -138,7 +138,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver">v46</span>
+  <span id="ver">v47</span>
   <span class="sep"></span>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
@@ -367,7 +367,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v46', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v47', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -983,22 +983,34 @@ function jrTrack(sym, mk, bs, off, P) {   // P = calcPlan(...) trên bs; ghi set
   for (const j of JR.list) if (!j.done && j.sym === sym && j.mk === mk && j.iv === st.interval) ch = jrResolve(bs, off, j, cuts) || ch;
   if (ch) jrSave();
 }
+/* v47: BÙ NHẬT KÝ cho chiêu ⭐ (VN30F1M 1m, đúng cài đặt ⭐) — luật đã chốt 30/11/2026 nên mọi setup SAU ngày đó đều là forward dù TDV có mở lúc nó xuất hiện hay không.
+   Mỗi lần có nến mới: dựng lại chuỗi setup trên toàn bộ nến đang có (cùng luật tuần tự planSeq), thêm các setup từ 30/11 còn thiếu (đánh dấu bf), rồi chấm như dòng thường. */
+const JR_FREEZE = Date.UTC(2026, 10, 29, 17, 0, 0) / 1000, JRB = { key: '' };
+function jrBackfill(sym, mk, bs, off) {
+  if (!isBest(sym) || mk !== BEST.market || !st.sig.htfBias !== !BEST.sig.htfBias || !st.sig.luxConf !== !BEST.sig.luxConf || bs.length < 200) return;
+  const k = sym + '|' + bs.length + '|' + bs[bs.length - 1].time; if (JRB.key === k) return; JRB.key = k;
+  const padK = st.sig.trailPad == null ? 0.2 : st.sig.trailPad, tk = tickOf(bs), sq = planSeq(bs, calcMS(bs, st.sig.swing || 5), padK, 60, tk), cuts = sq.S.map(e => bs[e.i].time - off); let ch = false;
+  for (const P of sq.seen.values()) { const t0 = bs[P.e.i].time - off, key = `${mk}|${sym}|${st.interval}|${t0}`;
+    if (t0 < JR_FREEZE || P.e.i >= bs.length - 3 || JR.list.some(j => j.key === key)) continue;      // setup còn mới (≤ 2 nến) để jrTrack ghi như thường
+    JR.list.push({ key, sym, mk, iv: st.interval, t0, up: P.e.up, lim: P.lim, sl: P.sl, tp: P.tp, tg0: P.tg0, R: P.R, tk: P.tk || 0, costR: planCostFor(P.lim, P.a, mk) / (P.R || 1), state: 'wait', at: Date.now(), bf: 1 }); ch = true; }
+  if (ch) { JR.list.sort((a, b) => a.t0 - b.t0); for (const j of JR.list) if (!j.done && j.sym === sym && j.mk === mk && j.iv === st.interval) jrResolve(bs, off, j, cuts); jrSave(); }
+}
 function jrStats(rows) {
   const c = rows.filter(j => j.state === 'tp' || j.state === 'sl'); let eq = 0, pk = 0, dd = 0, run = 0, worst = 0;
   for (const j of [...c].sort((a, b) => a.tx - b.tx)) { eq += j.r; pk = Math.max(pk, eq); dd = Math.min(dd, eq - pk); run = j.r < 0 ? run + 1 : 0; worst = Math.max(worst, run); }
   const w = c.filter(j => j.r > 0), g = w.reduce((a, j) => a + j.r, 0), l = -c.filter(j => j.r <= 0).reduce((a, j) => a + j.r, 0);
   return { n: c.length, wr: c.length ? w.length / c.length : 0, avg: c.length ? eq / c.length : 0, sum: eq, pf: l > 0 ? g / l : (g > 0 ? 99 : 0), dd, worst,
-    open: rows.filter(j => j.state === 'wait' || j.state === 'filled').length, miss: rows.filter(j => ['ran', 'expired', 'replaced', 'lost'].includes(j.state)).length, all: rows.length };
+    bf: rows.filter(j => j.bf).length, open: rows.filter(j => j.state === 'wait' || j.state === 'filled').length, miss: rows.filter(j => ['ran', 'expired', 'replaced', 'lost'].includes(j.state)).length, all: rows.length };
 }
 function jrCsv() {
   const tm = t => new Date(t * 1000 + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
-  const rows = [['setup_vn', 'ma', 'khung', 'nguon', 'chieu', 'limit', 'sl', 'tp', 'khop_vn', 'ra_vn', 'ket_qua', 'R_sau_phi']].concat(JR.list.map(j => [tm(j.t0), j.sym, j.iv, j.mk, j.up ? 'BUY' : 'SELL', j.lim, j.sl, j.tp, j.fill ? tm(j.fill) : '', j.tx ? tm(j.tx) : '', j.state, j.r != null ? j.r.toFixed(3) : '']));
+  const rows = [['setup_vn', 'ma', 'khung', 'nguon', 'chieu', 'limit', 'sl', 'tp', 'khop_vn', 'ra_vn', 'ket_qua', 'R_sau_phi', 'bu_tu_du_lieu']].concat(JR.list.map(j => [tm(j.t0), j.sym, j.iv, j.mk, j.up ? 'BUY' : 'SELL', j.lim, j.sl, j.tp, j.fill ? tm(j.fill) : '', j.tx ? tm(j.tx) : '', j.state, j.r != null ? j.r.toFixed(3) : '', j.bf ? 1 : 0]));
   const a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })), download: 'tdv_nhat_ky_setup.csv' }); document.body.append(a); a.click(); a.remove();
 }
 function wlInfo(sym, mk, bs) {   // bs = closed bars
   const n = bs.length; if (n < 60) return null;
   const evs0 = calcMS(bs, st.sig.swing || 5), P = calcPlan(bs, evs0, st.sig.trailPad == null ? 0.2 : st.sig.trailPad);
-  try { jrTrack(sym, mk, bs, sym === st.symbol && mk === st.market && bs[0] === bars[0] ? TZ : 0, P); } catch (e) { D.err = 'nhật ký: ' + (e.message || e); }
+  try { const off0 = sym === st.symbol && mk === st.market && bs[0] === bars[0] ? TZ : 0; jrBackfill(sym, mk, bs, off0); jrTrack(sym, mk, bs, off0, P); } catch (e) { D.err = 'nhật ký: ' + (e.message || e); }
   if (!P) return null;
   const T = LS.get(ptKeyFor(mk, sym, st.interval), null), V = planVerdict(T), last = bs[n - 1].close;
   return { sym, mk, kind: P.kind, state: P.state || null, up: P.e.up, lim: P.lim, sl: P.sl, tp: P.tp, R: P.R, a: P.a, left: P.left, price: last, ei: P.e.i, fi: P.fi, xi: P.xi, ci: n - 1, t: bs[n - 1].time, verdict: V, test: T, at: Date.now(), bias: biasOf(bs, evs0), ev: evs0.length ? { type: evs0[evs0.length - 1].type, up: evs0[evs0.length - 1].up, ago: n - 1 - evs0[evs0.length - 1].i } : null };
@@ -1085,7 +1097,7 @@ function renderWlTab() {
     h += `<tr class="r" data-sym="${s}"><td>${s}</td><td><small>${r ? biasHtml(r.bias) : ''}</small></td><td>${evTxt(r)}</td><td>${stTxt(r)}</td><td>${isS ? fmt(r.lim) : ''}</td><td>${isS ? fmt(r.sl) : ''}</td><td>${isS ? fmt(r.tp) : ''}</td><td>${isS && dd != null ? (r.state === 'wait' ? Math.abs(dd).toFixed(1) + ' ATR' : (dd >= 0 ? '+' : '') + dd.toFixed(1) + 'R') : ''}</td><td>${tTxt(r)}</td></tr>`; }
   const mine = JR.list.filter(j => j.iv === st.interval), T = jrStats(mine), syms = [...new Set(mine.map(j => j.sym))];
   const line = (name, S, bt) => `<tr><td>${name}</td><td>${S.n}</td><td>${S.n ? (S.wr * 100).toFixed(0) + '%' : ''}</td><td>${S.n ? (S.avg >= 0 ? '+' : '') + S.avg.toFixed(2) + 'R' : ''}</td><td>${S.n ? (S.sum >= 0 ? '+' : '') + S.sum.toFixed(1) + 'R' : ''}</td><td>${S.n ? S.pf.toFixed(2) : ''}</td><td>${S.n ? S.worst : ''}</td><td>${S.n ? S.dd.toFixed(1) + 'R' : ''}</td><td>${S.open}</td><td>${S.miss}</td><td><small>${bt || ''}</small></td></tr>`;
-  let jh = `<br><b style="color:#f2cc60">Nhật ký setup THẬT · khung ${st.interval}</b> <small>(chỉ setup xuất hiện khi TDV đang mở; R đã trừ phí; TP = +2R, SL = −1R)</small><button data-act="jrcsv">Tải CSV</button>` +
+  let jh = `<br><b style="color:#f2cc60">Nhật ký setup THẬT · khung ${st.interval}</b> <small>(setup xuất hiện khi TDV đang mở; riêng chiêu ⭐ VN30F1M 1m được BÙ từ dữ liệu cho mọi setup sau 30/11 — ${T.bf || 0} dòng bù; R đã trừ phí; TP = +2R, SL = −1R)</small><button data-act="jrcsv">Tải CSV</button>` +
     `<table><tr><th>Mã</th><th>Đã đóng</th><th>WR</th><th>R TB</th><th>Tổng</th><th>PF</th><th>Chuỗi thua</th><th>Sụt vốn</th><th>Đang mở</th><th>Hủy/lỡ</th><th>Backtest</th></tr>` + line('Tất cả', T);
   for (const sy of syms) { const rows = mine.filter(j => j.sym === sy), BT = LS.get(ptKeyFor(rows[0].mk, sy, st.interval), null); jh += line(sy, jrStats(rows), BT ? `${BT.n} lệnh · WR ${(BT.wr * 100).toFixed(0)}% · R TB ${BT.avgR.toFixed(2)}` : 'chưa test'); }
   jh += `</table><small>Chưa tự cải tiến: đổi thông số chỉ khi một mã có ≥ 30 lệnh thật, đổi từng thông số, kiểm 2 nửa + so vào ngẫu nhiên. Thật lệch backtest > 0.3R/lệnh → tìm nguyên nhân trước (phí, trượt, khớp limit).</small>`;
