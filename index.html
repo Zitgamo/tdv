@@ -90,6 +90,10 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #trail b{color:#79b8ff}
 #plan{position:absolute;left:10px;bottom:34px;z-index:6;background:#161b22ee;border:1px solid #6e5a1e;border-radius:6px;padding:5px 10px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--txt);pointer-events:none;max-width:72%;line-height:1.55}
 #plan b{color:#f2cc60}
+#plan .up{color:#56d364;font-weight:600}#plan .dn{color:#ff7b72;font-weight:600}#plan .done{color:#e6edf3;font-weight:600}#plan .warn{color:#d29922;font-weight:600}#plan .mu{color:#8b949e;font-size:12px}
+#plan .pill{display:inline-block;padding:1px 10px;border-radius:11px;font-weight:700;font-size:13px;margin-right:6px;letter-spacing:.02em}#plan .pill.sell{background:#da3633;color:#fff}#plan .pill.buy{background:#238636;color:#fff}#plan .pill.osell{border:1px solid #da3633;color:#ff7b72}#plan .pill.obuy{border:1px solid #238636;color:#56d364}
+#plan .pill.s-hold{background:#1f6feb;color:#fff}#plan .pill.s-wait{background:#3d2e00;color:#f2cc60;border:1px solid #6e5a1e}#plan .pill.s-no{background:#30363d;color:#c9d1d9}#plan .pill.s-win{background:#238636;color:#fff}#plan .pill.s-loss{background:#da3633;color:#fff}
+#plan .steps{font-size:15px;letter-spacing:.06em}#plan .lv span{display:inline-block;padding:0 8px;border-radius:4px;margin:2px 6px 2px 0;font-weight:600;border:1px solid}#plan .lv .e{color:#f2cc60;border-color:#6e5a1e}#plan .lv .sl{color:#ff7b72;border-color:#6b2a27}#plan .lv .tp{color:#56d364;border-color:#1f5a2c}#plan .lv.old{opacity:.6}#plan .full{margin-top:4px;padding-top:4px;border-top:1px solid #30363d;font-size:12px;color:#c9d1d9}
 .chip .wb{margin-left:5px;font-size:11px;padding:0 4px;border-radius:3px;background:#30363d;color:#8b949e}
 .chip .wb.w{background:#3d2e00;color:#f2cc60}.chip .wb.f{background:#033a16;color:#56d364}.chip .wb.x{opacity:.55}
 #wltab{position:absolute;right:10px;top:52px;z-index:8;background:#161b22f2;border:1px solid #6e5a1e;border-radius:6px;padding:6px 10px;font-size:12px;font-variant-numeric:tabular-nums;max-height:70%;overflow:auto;box-shadow:0 6px 18px #000a}
@@ -154,7 +158,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <span id="count"></span>
   <button class="btn" id="cafebtn" title="TDV miễn phí, vẽ không giới hạn. Thấy hữu ích thì mời Khoa ly Starbuck ☕" style="background:#00704A;color:#fff">☕ Mời ly SB</button>
   <button class="btn" id="svcbtn" title="Gửi setup của bạn: mình backtest, biến thành chỉ báo / cảnh báo / bot như nút ⭐ — báo giá trước khi làm" style="background:#f2cc60;color:#131722;font-weight:600">🛠 Đặt làm chiêu riêng</button>
-  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v56</span>
+  <span id="ver" title="Bấm để xem có gì mới" style="cursor:pointer">v57</span>
   <span class="sep"></span>
   <button class="btn" id="accbtn">👤 Đăng nhập</button>
   <button class="btn" id="exp" title="Tải file sao lưu toàn bộ hình vẽ">Sao lưu</button>
@@ -386,7 +390,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v56', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v57', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -843,7 +847,7 @@ function updateTrail() {
 }
 /* ---------- v27: kế hoạch vào lệnh — limit tại mức vừa bị phá, chống đu BOS ---------- */
 const PLAN = { info: null, lines: [] };
-document.addEventListener('click', ev => { const t = ev.target; if (t && t.dataset && t.dataset.act === 'ptest') { ev.stopPropagation(); runPlanTest(); } }, true);
+document.addEventListener('click', ev => { const t = ev.target; if (t && t.dataset && t.dataset.act === 'ptest') { ev.stopPropagation(); runPlanTest(); } else if (t && t.dataset && t.dataset.act === 'pfull') { ev.stopPropagation(); st.sig.planFull = !st.sig.planFull; saveSettings(); updatePlan(); } }, true);
 function atrAt(bs, i) { let a = null; for (let q = Math.max(1, i - 200); q <= i; q++) { const b = bs[q], pc = bs[q - 1].close, tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc)); a = a == null ? tr : (a * 13 + tr) / 14; } return a || 0; }
 function tickOf(bs) {   // bước giá ước từ số chữ số thập phân của 200 giá đóng gần nhất
   let d = 0; for (const b of bs.slice(-200)) { const t = String(b.close), m = /e-(\d+)/.exec(t), f = m ? +m[1] : (t.split('.')[1] || '').length; if (f > d) d = f; }
@@ -1168,46 +1172,60 @@ function updatePlan() {
       `<small>Chiêu quét → CHoCH → limit 2R ${Vsym.cls === 'bad' ? '<span class="bad">KHÔNG có lợi thế trên mã này</span>' : 'chưa đạt test trên mã này'} → TDV không hiện điểm vào ở đây (chiêu này hiện chỉ đạt test trên VN30F1M 1m). Muốn xem vẫn hiện: Cài đặt → "hiện điểm vào… cả trên mã CHƯA ĐẠT test".</small>`;
     break ctx; }
   // v29: checklist 5 bước (hình SMC setup): ① quét thanh khoản ② CHoCH ③ xung lực ④ hồi về mức phá (limit) ⑤ TP ≥ 2R
-  const mk = (n, st2, txt) => `<span class="${st2 === 'ok' ? 'ok' : st2 === 'bad' ? 'bad' : ''}">${n}${st2 === 'ok' ? '✓' : st2 === 'bad' ? '✗' : '⏳'}</span> ${txt}`;
+  const dirH = `<span class="${up ? 'up' : 'dn'}">${dirTxt}</span>`, SS = [];
+  const mk = (n, st2, txt) => { SS.push([n, st2, txt]); return `<span class="${st2 === 'ok' ? 'done' : st2 === 'bad' ? 'warn' : 'mu'}">${n}${st2 === 'ok' ? '✓' : st2 === 'bad' ? '✗' : '⏳'}</span> ${txt}`; };
   const isSetup = P.kind === 'setup', lowW = up ? 'đáy' : 'đỉnh';
   let imp = null; if (isSetup) { imp = closed[e.i][up ? 'high' : 'low']; const end = P.fi >= 0 ? P.fi : closed.length; for (let q = e.i + 1; q < end; q++) imp = up ? Math.max(imp, closed[q].high) : Math.min(imp, closed[q].low); }
   const steps = [
     P.kind === 'bos' ? mk('①', '', 'Quét thanh khoản: –') : mk('①', P.kind === 'choch' ? 'bad' : 'ok', `Quét thanh khoản: ${lowW} tạo phá ${fmt(P.o.p)} ${P.kind === 'choch' ? 'KHÔNG ' : ''}${up ? 'thủng' : 'vượt'} ${lowW} 30 nến trước ${fmt(P.ext)}`),
-    mk('②', P.kind === 'bos' ? 'bad' : 'ok', P.kind === 'bos' ? `BOS ${dirTxt} lúc ${tm(e.i)} — không phải CHoCH (chỉ là đi tiếp xu hướng)` : `CHoCH ${dirTxt} lúc ${tm(e.i)}: đóng ${up ? 'trên' : 'dưới'} ${fmt(e.p)}`),
+    mk('②', P.kind === 'bos' ? 'bad' : 'ok', P.kind === 'bos' ? `BOS ${dirH} lúc ${tm(e.i)} — không phải CHoCH (chỉ là đi tiếp xu hướng)` : `CHoCH ${dirH} lúc ${tm(e.i)}: đóng ${up ? 'trên' : 'dưới'} ${fmt(e.p)}`),
     isSetup ? mk('③', 'ok', `Xung lực: ${up ? 'đỉnh' : 'đáy'} ${fmt(imp)} (cách mức phá ${(Math.abs(imp - P.lim) / (P.a || 1)).toFixed(1)} ATR)`) : mk('③', '', 'Xung lực: –'),
     isSetup ? mk('④', P.state === 'wait' ? '' : ['filled', 'tp', 'sl'].includes(P.state) ? 'ok' : 'bad', P.state === 'wait' ? `Chờ giá hồi về mức phá ${fmt(P.lim)} (limit, còn ${P.left} nến)` : ['filled', 'tp', 'sl'].includes(P.state) ? `Đã hồi về, khớp ${tm(P.fi)}` : 'Không hồi về → bỏ') : mk('④', '', 'Hồi về mức phá: –'),
     isSetup ? mk('⑤', 'ok', `SL ${fmt(P.sl)} (sau ${lowW} quét) · TP ${fmt(P.tp)} = 2R`) : mk('⑤', '', 'R:R ≥ 2: –')];
-  if (htfOn()) { const H = htfBias(closed, st.interval), L = closed.length - 1, w = v => v > 0 ? '<span class="ok">TĂNG</span>' : v < 0 ? '<span class="bad">GIẢM</span>' : '–';
+  if (htfOn()) { const H = htfBias(closed, st.interval), L = closed.length - 1, w = v => v > 0 ? '<span class="up">TĂNG</span>' : v < 0 ? '<span class="dn">GIẢM</span>' : '–';
     if (H) h += `Bias khung lớn: ${H.tfs.map((tf, q) => tf + ' ' + w(H.per[q][L])).join(' · ')}${H.all[L] ? '' : ' <small>(lệch nhau → không vào setup mới)</small>'}<br>`; }
-  h += steps.join('<br>') + '<br>';
+  const hHead = h; h = '';
   if (P.kind === 'bias') {
-    h += `SETUP ${dirTxt} (quét → CHoCH lúc ${tm(e.i)}) nhưng <span class="bad">NGƯỢC bias khung lớn</span> → KHÔNG VÀO (đang bật lọc bias).`;
+    h += `SETUP ${dirH} (quét → CHoCH lúc ${tm(e.i)}) nhưng <span class="warn">NGƯỢC bias khung lớn</span> → KHÔNG VÀO (đang bật lọc bias).`;
   } else if (P.kind === 'bos') {
-    h += `BOS ${dirTxt} lúc ${tm(e.i)} — <span class="bad">KHÔNG VÀO</span> theo checklist (thiếu bước ① và ②). Chờ setup: quét thanh khoản → CHoCH.`;
+    h += `BOS ${dirH} lúc ${tm(e.i)} — <span class="warn">KHÔNG VÀO</span> theo checklist (thiếu bước ① và ②). Chờ setup: quét thanh khoản → CHoCH.`;
   } else if (P.kind === 'choch') {
-    h += `CHoCH ${dirTxt} lúc ${tm(e.i)} nhưng <span class="bad">CHƯA QUÉT thanh khoản</span> (${up ? 'đáy' : 'đỉnh'} tạo phá ${fmt(P.o.p)} không ${up ? 'thủng đáy' : 'vượt đỉnh'} 30 nến trước ${fmt(P.ext)}) → KHÔNG VÀO.<br>` +
+    h += `CHoCH ${dirH} lúc ${tm(e.i)} nhưng <span class="warn">CHƯA QUÉT thanh khoản</span> (${up ? 'đáy' : 'đỉnh'} tạo phá ${fmt(P.o.p)} không ${up ? 'thủng đáy' : 'vượt đỉnh'} 30 nến trước ${fmt(P.ext)}) → KHÔNG VÀO.<br>` +
       `<small>Lệnh setup trước đã khớp thì vẫn giữ tới SL/TP như backtest.</small>`;
   } else {
-    const V0 = planVerdict(LS.get(ptKey(), null)); if (V0.cls === 'bad') h += `<span class="bad">⚠ Mã này test KHÔNG có lợi thế — chỉ xem tham khảo.</span><br>`;
-    const head = `SETUP ${dirTxt}: quét ${up ? 'đáy' : 'đỉnh'} ${fmt(P.ext)} → CHoCH lúc ${tm(e.i)} (phá ${fmt(P.lim)})`;
+    const V0 = planVerdict(LS.get(ptKey(), null)); if (V0.cls === 'bad') h += `<span class="warn">⚠ Mã này test KHÔNG có lợi thế — chỉ xem tham khảo.</span><br>`;
+    const head = `SETUP ${dirH}: quét ${up ? 'đáy' : 'đỉnh'} ${fmt(P.ext)} → CHoCH lúc ${tm(e.i)} (phá ${fmt(P.lim)})`;
     if (P.state === 'wait') {
-      h += `<span class="ok">${head}</span> → đặt <b>${side} LIMIT ${fmt(P.lim)}</b> · SL ${fmt(P.sl)} · TP ${fmt(P.tp)} (2R; R ${fmt(P.R)} = ${(P.R / (P.a || 1)).toFixed(1)} ATR) · còn <b>${P.left}</b> nến<br>` +
-        (P.dist > 1 ? `<span class="bad">ĐỪNG ĐUỔI: giá cách mức phá ${P.dist.toFixed(1)} ATR — không bấm market, chỉ để limit.</span>` : `Giá cách mức phá ${P.dist.toFixed(1)} ATR.`) +
+      h += `${head} → đặt <b>${side} LIMIT ${fmt(P.lim)}</b> · SL ${fmt(P.sl)} · TP ${fmt(P.tp)} (2R; R ${fmt(P.R)} = ${(P.R / (P.a || 1)).toFixed(1)} ATR) · còn <b>${P.left}</b> nến<br>` +
+        (P.dist > 1 ? `<span class="warn">ĐỪNG ĐUỔI: giá cách mức phá ${P.dist.toFixed(1)} ATR — không bấm market, chỉ để limit.</span>` : `Giá cách mức phá ${P.dist.toFixed(1)} ATR.`) +
         ` Giá chạm ${fmt(P.tg0)} trước khi khớp → hủy lệnh chờ.` + (P.latest ? `<br><small>Sau đó có ${P.latest.kind === 'bos' ? 'BOS' : 'CHoCH'} ${P.latest.e.up ? 'tăng' : 'giảm'} lúc ${tm(P.latest.e.i)} — lệnh chờ vẫn còn hiệu lực tới hết 20 nến.</small>` : '');
-    } else if (P.state === 'filled') h += `${head}: <span class="ok">limit đã khớp lúc ${tm(P.fi)} @ ${fmt(P.lim)}</span> → <b>GIỮ tới SL ${fmt(P.sl)} / TP ${fmt(P.tp)}</b> (backtest chỉ thoát ở SL/TP).` + (P.latest ? `<br><small>Sự kiện mới nhất: ${P.latest.kind === 'bos' ? 'BOS' : 'CHoCH'} ${P.latest.e.up ? 'tăng' : 'giảm'} lúc ${tm(P.latest.e.i)} — không mở setup mới khi đang giữ lệnh.</small>` : '');
+    } else if (P.state === 'filled') h += `${head}: <span class="done">limit đã khớp lúc ${tm(P.fi)} @ ${fmt(P.lim)}</span> → <b>GIỮ tới SL ${fmt(P.sl)} / TP ${fmt(P.tp)}</b> (backtest chỉ thoát ở SL/TP).` + (P.latest ? `<br><small>Sự kiện mới nhất: ${P.latest.kind === 'bos' ? 'BOS' : 'CHoCH'} ${P.latest.e.up ? 'tăng' : 'giảm'} lúc ${tm(P.latest.e.i)} — không mở setup mới khi đang giữ lệnh.</small>` : '');
     else if (P.state === 'tp') h += `${head}: khớp ${tm(P.fi)}, <span class="ok">chạm TP lúc ${tm(P.xi)} (+2R)</span>. Chờ BOS mới.`;
     else if (P.state === 'sl') h += `${head}: khớp ${tm(P.fi)}, <span class="bad">dính SL lúc ${tm(P.xi)} (−1R)</span>. Chờ BOS mới.`;
-    else if (P.state === 'ran') h += `${head}: giá chạy tới 2R lúc ${tm(P.xi)} mà không hồi về → <span class="bad">LỠ, KHÔNG ĐUỔI</span>. Chờ BOS mới.`;
-    else if (P.state === 'replaced') h += `${head}: có setup mới hơn trước khi khớp → <span class="bad">HỦY lệnh chờ này</span>.`;
-    else h += `${head}: hết 20 nến chưa khớp → <span class="bad">HỦY lệnh chờ</span>. Chờ BOS mới.`;
+    else if (P.state === 'ran') h += `${head}: giá chạy tới 2R lúc ${tm(P.xi)} mà không hồi về → <span class="warn">LỠ, KHÔNG ĐUỔI</span>. Chờ BOS mới.`;
+    else if (P.state === 'replaced') h += `${head}: có setup mới hơn trước khi khớp → <span class="warn">HỦY lệnh chờ này</span>.`;
+    else h += `${head}: hết 20 nến chưa khớp → <span class="warn">HỦY lệnh chờ</span>. Chờ BOS mới.`;
     if (P.state === 'wait' || P.state === 'filled') for (const [price, color, title] of [[P.lim, '#f2cc60', side + ' LIMIT'], [P.sl, '#ff7b72', 'SL'], [P.tp, '#56d364', 'TP 2R']])
       PLAN.lines.push(candle.createPriceLine({ price, color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title }));
+  }
+  /* v57: trình bày lại cho dễ nhìn (góp ý nhóm 01/12: "CHoCH giảm mà màu xanh", "thông tin nhiều"):
+     xanh / đỏ CHỈ còn nghĩa là chiều LONG / SHORT (và TP / SL); bước đã xong = tick trắng, thiếu = vàng. Mặc định gọn: nhãn chiều + trạng thái, 5 bước trên một hàng, 3 mức giá; bấm "Chi tiết" mới ra chữ. */
+  if (okSym) {
+    const stt = !isSetup ? ['no', 'KHÔNG VÀO'] : P.state === 'wait' ? ['wait', `CHỜ KHỚP · còn ${P.left} nến`] : P.state === 'filled' ? ['hold', 'ĐANG GIỮ LỆNH'] : P.state === 'tp' ? ['win', 'CHẠM TP · +2R'] : P.state === 'sl' ? ['loss', 'DÍNH SL · −1R'] : P.state === 'ran' ? ['no', 'LỠ · KHÔNG ĐUỔI'] : ['no', 'HỦY LỆNH CHỜ'];
+    const live = isSetup && (P.state === 'wait' || P.state === 'filled');
+    let c = `<span class="pill ${isSetup ? (up ? 'buy' : 'sell') : (up ? 'obuy' : 'osell')}">${isSetup ? side : e.type + ' ' + dirTxt}</span><span class="pill s-${stt[0]}">${stt[1]}</span> <span class="mu">${st.symbol} ${st.interval} · ATR ${fmt(P.a)}</span><br>`;
+    c += hHead.split('<br>').slice(1).join('<br>');   // dòng bias khung lớn (nếu bật)
+    c += `<span class="steps">${SS.map(x => `<span class="${x[1] === 'ok' ? 'done' : x[1] === 'bad' ? 'warn' : 'mu'}">${x[0]}${x[1] === 'ok' ? '✓' : x[1] === 'bad' ? '✗' : '⏳'}</span>`).join(' ')}</span> <span class="mu">quét · CHoCH · xung lực · hồi về · 2R</span><br>`;
+    if (isSetup) c += `<span class="lv${live ? '' : ' old'}"><span class="e">${live && P.state === 'wait' ? side + ' LIMIT' : 'Vào'} ${fmt(P.lim)}</span><span class="sl">SL ${fmt(P.sl)}</span><span class="tp">TP ${fmt(P.tp)}</span></span>` + (P.state === 'wait' && P.dist > 1 ? ` <span class="warn">đừng đuổi — chỉ để limit</span>` : '') + '<br>';
+    else { const miss = SS.find(x => x[1] === 'bad'); if (miss && !g.planFull) c += `<span class="warn">${miss[0]}✗</span> <span class="mu">${miss[2].replace(/<[^>]+>/g, '')}</span><br>`; }
+    if (g.planFull) c += `<div class="full">${steps.join('<br>')}<br>${h}</div>`;
+    h = c;
   }
   }
   const T = LS.get(ptKey(), null), V = planVerdict(T), dt = t => new Date((t - TZ) * 1000).toLocaleDateString();
   const tline = PT.busy || PT.msg ? `<small>${PT.msg}</small>` : T ? `<small>Test setup trên <b>${st.symbol} ${st.interval}</b> (${dt(T.from)}–${dt(T.to)}, ${T.bars} nến, phí ${fmt(T.cost)}/lệnh): ${T.n} lệnh, WR ${(T.wr * 100).toFixed(0)}%, R TB ${T.avgR.toFixed(2)}, PF ${T.pf.toFixed(2)} (hai nửa ${T.pf1.toFixed(2)} / ${T.pf2.toFixed(2)}); vào ngẫu nhiên p90 PF ${T.rp90 != null ? T.rp90.toFixed(2) : '–'}; cùng tín hiệu bấm market PF ${T.mPf.toFixed(2)}.</small> → <span class="${V.cls}">${V.txt}</span>` : `<span>${V.txt}</span> — số liệu chỉ đúng cho mã đã test.`;
   wlSetCurrent(); renderFavs(); renderWlTab();
-  box.innerHTML = h + `<br>${tline}<button data-act="ptest" ${PT.busy ? 'disabled' : ''}>${T ? 'Test lại' : 'Test setup trên mã này'}</button>`;
+  box.innerHTML = h + (okSym ? '' : '<br>') + `${tline}<button data-act="ptest" ${PT.busy ? 'disabled' : ''}>${T ? 'Test lại' : 'Test setup trên mã này'}</button>` + (okSym ? `<button data-act="pfull">${g.planFull ? 'Thu gọn' : 'Chi tiết'}</button>` : '');
 }
 const chop = { on: false, n: 0 };
 function flipCount(a, end) { let c = 0; for (let i = Math.max(1, end - 59); i <= end; i++) if (a[i] && a[i - 1] && a[i].dir !== a[i - 1].dir) c++; return c; }
@@ -1468,10 +1486,10 @@ function catInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v57 · Bảng "Kế hoạch vào lệnh" gọn và rõ hơn: nhãn SELL đỏ / BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP. Xanh / đỏ giờ chỉ còn nghĩa là chiều lệnh; bước đã xong là tick trắng. Bấm "Chi tiết" để xem đầy đủ như cũ.',
   'v56 · ⚖ Đồng thuận (hàng nút chỉ báo trên chart): Supertrend của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không + đếm chỉ báo short / long ở khung đang xem. Bấm để xem chi tiết và kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.',
   'v54 · 👤 Đăng nhập (tuỳ chọn, góc trên bên phải): đăng nhập Google để hình vẽ, mã yêu thích, cài đặt, nhật ký chiêu ⭐ tự đồng bộ sang máy khác. Không đăng nhập vẫn dùng như cũ.',
   'v53 · 📥 Tín hiệu mới: danh sách tín hiệu tách khỏi bảng cài đặt, có số chưa đọc, lọc theo loại, bấm để mở đúng mã + khung. Nút cài đặt cũ đổi tên thành 🔔 Cài đặt tín hiệu.',
-  'v52 · 📚 Danh mục (cạnh ô mã): mọi mã xem được, chia nhóm Crypto / ETF & chỉ số / Cổ phiếu Mỹ / châu Á / Hàng hoá / Forex / Phái sinh VN, có tìm theo tên.',
 ];
 function showNews(force) {
   if (!force && LS.get('tdv:seenVer', '') === D.ver) return; LS.set('tdv:seenVer', D.ver);
