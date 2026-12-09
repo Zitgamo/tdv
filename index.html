@@ -156,7 +156,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 <div class="bar" id="bar2">
   <span id="favs" style="display:flex;gap:5px;flex-wrap:wrap"></span>
   <span class="sep"></span>
-  <button class="btn" id="hotbtn" title="Coin nóng (in-play): coin Binance Futures đã bơm (đỉnh/đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh — tối đa 5 mã. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.">🎯 Coin nóng</button>
+  <button class="btn" id="hotbtn" title="Mã nóng (in-play) trên Binance Futures. Coin: đã bơm (đỉnh/đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh. Cổ phiếu Mỹ: |%24h| ≥ 4, vol 24h ≥ 5M, RVOL ≥ 2×. Mỗi nhóm tối đa 5 mã. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.">🎯 Mã nóng</button>
   <span id="hots" style="display:flex;gap:5px"></span>
   <span class="sp"></span>
   <span id="emas"></span>
@@ -289,7 +289,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
   <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
   <small>TDV</small>
-  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v62</span></button>
+  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v63</span></button>
 </div>
 <div id="toasts"></div>
 <script>/*!
@@ -418,7 +418,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v62', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v63', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1478,7 +1478,7 @@ async function catLoad() {
   try { await wlGate(); const ex = await getJSON(SRC.futures.rest, '/exchangeInfo'); await wlGate(); const tk = await getJSON(SRC.futures.rest, '/ticker/24hr');
     const T = new Map(tk.map(x => [x.symbol, x])), items = [];
     for (const x of ex.symbols) { if (x.status !== 'TRADING' || x.quoteAsset !== 'USDT') continue; const g = catGroup(x); if (!g) continue; const b = x.symbol.replace(/USDT$/, ''), t = T.get(x.symbol) || {};
-      items.push({ g, sym: x.symbol, mk: 'futures', b, name: CATNAME[b] || '', sub: g === 'crypto' ? ((x.underlyingSubType || []).find(z => z !== 'Crypto') || 'Khác') : '', vol: +t.quoteVolume || 0, chg: t.priceChangePercent != null ? +t.priceChangePercent : null, hi: +t.highPrice || 0, lo: +t.lowPrice || 0, px: +t.lastPrice || 0 }); }
+      items.push({ g, u: x.underlyingType || '', sym: x.symbol, mk: 'futures', b, name: CATNAME[b] || '', sub: g === 'crypto' ? ((x.underlyingSubType || []).find(z => z !== 'Crypto') || 'Khác') : '', vol: +t.quoteVolume || 0, chg: t.priceChangePercent != null ? +t.priceChangePercent : null, hi: +t.highPrice || 0, lo: +t.lowPrice || 0, px: +t.lastPrice || 0 }); }
     for (const [s, n] of [['EURUSD', 'Euro / Đô la'], ['GBPUSD', 'Bảng Anh / Đô la'], ['USDJPY', 'Đô la / Yên']]) items.push({ g: 'fx', sym: s, mk: 'fx', b: s, name: n + ' · giá index Bybit', sub: '', vol: 0, chg: null });
     for (const [s, n] of [['VN30F1M', 'Hợp đồng tháng gần nhất'], ['VN30F2M', 'Hợp đồng tháng kế'], ['VN30F1Q', 'Hợp đồng quý gần'], ['VN30F2Q', 'Hợp đồng quý kế'], ['VN30', 'Chỉ số VN30 cơ sở']]) items.push({ g: 'vn', sym: s, mk: 'vn', b: s, name: n, sub: '', vol: 0, chg: null });
     CAT.items = items; CAT.t = Date.now();
@@ -1516,11 +1516,17 @@ function catInit() {
    coin perp USDT trên Binance Futures đã bơm (đỉnh 24h / đáy 24h ≥ 1.3), vol 24h ≥ 20M USDT, RVOL ≥ 2× (vol 24h / trung bình 7 nến ngày đã đóng), đã xả ≥ 10% từ đỉnh 24h; tối đa 5 mã, vol lớn xếp trước.
    Request: 1 ticker 24h cho cả sàn + 1 nến ngày cho mỗi ứng viên (≤ 10), đi chung cổng wlGate (≤ 18 request/phút). Chỉ quét khi người dùng mở bảng / bật tự quét; bản chia màn hình (embed) không quét.
    CHỈ là bộ lọc thu hẹp danh sách — không phải tín hiệu vào lệnh. */
-const HOTC = { range: 1.3, vol: 20e6, rvol: 2, off: 10, max: 5, cand: 10, every: 15 * 60e3, keep: 12 * 3600e3 };
-const HOT = Object.assign({ t: 0, rows: [], cand: 0 }, LS.get('tdv:hot', {}), { busy: false, msg: '', err: '' });
+const HOTC = { range: 1.3, vol: 20e6, rvol: 2, off: 10, max: 5, cand: 10, every: 15 * 60e3, keep: 12 * 3600e3, sVol: 5e6, sChg: 4 };
+/* v63: thêm 📈 CỔ PHIẾU MỸ NÓNG — đúng luật "Cổ phiếu Mỹ in play" của bot tele (04/11): perp cổ phiếu / ETF Mỹ trên Binance (underlyingType EQUITY), |%24h| ≥ 4, vol 24h ≥ 5M, RVOL ≥ 2×; tối đa 5 mã, vol lớn trước. */
+const HOT = Object.assign({ t: 0, rows: [], cand: 0, stk: [], scand: 0 }, LS.get('tdv:hot', {}), { busy: false, msg: '', err: '' });
 const hotEsc = v => String(v).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 function hotPick(items) {   // ứng viên trước khi tính RVOL: đã bơm + đủ vol + đã xả khỏi đỉnh
   return items.filter(i => i.g === 'crypto' && i.lo > 0 && i.px > 0 && i.hi / i.lo >= HOTC.range && i.vol >= HOTC.vol && (1 - i.px / i.hi) * 100 >= HOTC.off)
+    .sort((a, b) => b.vol - a.vol).slice(0, HOTC.cand)
+    .map(i => ({ sym: i.sym, b: i.b, chg: i.chg || 0, vol: i.vol, rng: i.hi / i.lo, off: (1 - i.px / i.hi) * 100, px: i.px }));
+}
+function hotPickStk(items) {   // cổ phiếu Mỹ: không cần "đã bơm rồi xả", chỉ cần ngày biến động mạnh + đủ vol
+  return items.filter(i => i.u === 'EQUITY' && i.hi > 0 && i.lo > 0 && i.px > 0 && i.vol >= HOTC.sVol && Math.abs(i.chg || 0) >= HOTC.sChg)
     .sort((a, b) => b.vol - a.vol).slice(0, HOTC.cand)
     .map(i => ({ sym: i.sym, b: i.b, chg: i.chg || 0, vol: i.vol, rng: i.hi / i.lo, off: (1 - i.px / i.hi) * 100, px: i.px }));
 }
@@ -1538,33 +1544,36 @@ async function hotScan(force) {
     if (!CAT.items.length) throw new Error(CAT.err || 'không tải được danh mục Binance');
     let items = CAT.items;
     if (Date.now() - CAT.t > 60000) { await wlGate(); const tk = await getJSON(SRC.futures.rest, '/ticker/24hr'), T = new Map(tk.map(x => [x.symbol, x]));
-      items = CAT.items.filter(i => i.g === 'crypto' && T.has(i.sym)).map(i => { const t = T.get(i.sym); return Object.assign({}, i, { vol: +t.quoteVolume || 0, chg: +t.priceChangePercent || 0, hi: +t.highPrice || 0, lo: +t.lowPrice || 0, px: +t.lastPrice || 0 }); }); }
-    const cand = hotPick(items), out = [];
-    for (let i = 0; i < cand.length && out.length < HOTC.max; i++) { const r = cand[i]; HOT.msg = `Đang tính RVOL ${r.b} (${i + 1}/${cand.length})…`; hotRender();
-      try { await wlGate(); r.rvol = hotRvol(r.vol, await getJSON(SRC.futures.rest, `/klines?symbol=${encodeURIComponent(r.sym)}&interval=1d&limit=8`)); }
-      catch (e) { if (wlCheckHttp(e)) throw e; continue; }
-      if (r.rvol >= HOTC.rvol) out.push(r); }
-    HOT.rows = out.slice(0, HOTC.max); HOT.cand = cand.length; HOT.t = Date.now(); LS.set('tdv:hot', { t: HOT.t, rows: HOT.rows, cand: HOT.cand });
+      items = CAT.items.filter(i => i.mk === 'futures' && T.has(i.sym)).map(i => { const t = T.get(i.sym); return Object.assign({}, i, { vol: +t.quoteVolume || 0, chg: +t.priceChangePercent || 0, hi: +t.highPrice || 0, lo: +t.lowPrice || 0, px: +t.lastPrice || 0 }); }); }
+    const pass = async (cand, name) => { const out = [];
+      for (let i = 0; i < cand.length && out.length < HOTC.max; i++) { const r = cand[i]; HOT.msg = `Đang tính RVOL ${name} ${r.b} (${i + 1}/${cand.length})…`; hotRender();
+        try { await wlGate(); r.rvol = hotRvol(r.vol, await getJSON(SRC.futures.rest, `/klines?symbol=${encodeURIComponent(r.sym)}&interval=1d&limit=8`)); }
+        catch (e) { if (wlCheckHttp(e)) throw e; continue; }
+        if (r.rvol >= HOTC.rvol) out.push(r); }
+      return out; };
+    const cand = hotPick(items), scand = hotPickStk(items), rows = await pass(cand, 'coin'), stk = await pass(scand, 'cổ phiếu');
+    HOT.rows = rows; HOT.cand = cand.length; HOT.stk = stk; HOT.scand = scand.length; HOT.t = Date.now(); LS.set('tdv:hot', { t: HOT.t, rows: HOT.rows, cand: HOT.cand, stk: HOT.stk, scand: HOT.scand });
   } catch (e) { HOT.err = 'Không quét được: ' + (e.message || e); }
   finally { HOT.busy = false; HOT.msg = ''; hotRender(); hotChips(); }
 }
 const hotFresh = () => HOT.t && Date.now() - HOT.t < HOTC.keep;
 function hotChips() {   // ≤ 5 chip cạnh nút 🎯: bấm là mở chart mã đó
   const f = $('#hots'); if (!f) return; f.textContent = ''; if (EMBED || !hotFresh()) return;
-  for (const r of HOT.rows) { const c = el('button', { className: 'chip' + (r.sym === st.symbol ? ' on' : ''), textContent: r.b, title: `${r.sym} · ${r.chg >= 0 ? '+' : ''}${r.chg.toFixed(1)}%/24h · vol ${fmtVol(r.vol)} · RVOL ${r.rvol.toFixed(1)}× · cách đỉnh −${r.off.toFixed(1)}%` });
+  const stk = HOT.stk || [];
+  for (const r of HOT.rows.concat(stk)) { if (r === stk[0]) f.append(el('span', { textContent: '📈', title: 'Cổ phiếu Mỹ nóng', style: 'align-self:center;font-size:12px' }));
+    const c = el('button', { className: 'chip' + (r.sym === st.symbol ? ' on' : ''), textContent: r.b, title: `${r.sym} · ${r.chg >= 0 ? '+' : ''}${r.chg.toFixed(1)}%/24h · vol ${fmtVol(r.vol)} · RVOL ${r.rvol.toFixed(1)}× · cách đỉnh −${r.off.toFixed(1)}%` });
     c.append(el('span', { className: 'wb ' + (r.chg >= 0 ? 'f' : 'fs'), textContent: `${r.chg >= 0 ? '▲ +' : '▼ −'}${Math.abs(r.chg).toFixed(0)}%` })); c.onclick = () => hotOpen(r.sym); f.append(c); }
 }
 function hotOpen(sym) { if (st.market !== 'futures' && st.market !== 'demo') st.market = 'futures'; setSymbol(sym); hotRender(); }
 function hotRender() {
   const box = $('#hot'); if (!box || box.hidden) return;
   const hm = HOT.t ? new Date(HOT.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '', old = HOT.t && !hotFresh();
-  let h = `<div class="hd"><b>🎯 Coin nóng (in-play)</b><button data-hot="scan" ${HOT.busy ? 'disabled' : ''}>Quét lại</button><small>${hotEsc(HOT.msg || (hm ? 'quét lúc ' + hm + (old ? ' (cũ)' : '') : ''))}</small><button data-hot="close" style="margin-left:auto">✕</button></div>`
-    + `<div class="note">Đã bơm (đỉnh / đáy 24h ≥ ${HOTC.range}×) · vol 24h ≥ ${HOTC.vol / 1e6}M · RVOL ≥ ${HOTC.rvol}× · đã xả ≥ ${HOTC.off}% từ đỉnh · tối đa ${HOTC.max} mã.</div>`;
+  let h = `<div class="hd"><b>🎯 Mã nóng (in-play)</b><button data-hot="scan" ${HOT.busy ? 'disabled' : ''}>Quét lại</button><small>${hotEsc(HOT.msg || (hm ? 'quét lúc ' + hm + (old ? ' (cũ)' : '') : ''))}</small><button data-hot="close" style="margin-left:auto">✕</button></div>`;
   if (HOT.err) h += `<div class="note dn">${hotEsc(HOT.err)}</div>`;
-  if (HOT.rows.length) { h += '<table><tr><th>Mã</th><th>24h</th><th>Đỉnh / đáy</th><th>Vol 24h</th><th>RVOL</th><th>Cách đỉnh</th></tr>';
-    for (const r of HOT.rows) h += `<tr class="r${r.sym === st.symbol ? ' on' : ''}" data-sym="${hotEsc(r.sym)}"><td><b>${hotEsc(r.b)}</b></td><td class="${r.chg >= 0 ? 'up' : 'dn'}">${r.chg >= 0 ? '▲ +' : '▼ −'}${Math.abs(r.chg).toFixed(1)}%</td><td>${r.rng.toFixed(2)}×</td><td>${fmtVol(r.vol)}</td><td>${r.rvol.toFixed(1)}×</td><td>−${r.off.toFixed(1)}%</td></tr>`;
-    h += '</table>'; }
-  else if (HOT.t && !HOT.busy) h += `<div class="note">Không coin nào đạt đủ 4 điều kiện${HOT.cand ? ` (${HOT.cand} mã đạt 3 điều kiện đầu nhưng RVOL < ${HOTC.rvol}×)` : ''}.</div>`;
+  const tbl = rows => '<table><tr><th>Mã</th><th>24h</th><th>Đỉnh / đáy</th><th>Vol 24h</th><th>RVOL</th><th>Cách đỉnh</th></tr>' + rows.map(r => `<tr class="r${r.sym === st.symbol ? ' on' : ''}" data-sym="${hotEsc(r.sym)}"><td><b>${hotEsc(r.b)}</b></td><td class="${r.chg >= 0 ? 'up' : 'dn'}">${r.chg >= 0 ? '▲ +' : '▼ −'}${Math.abs(r.chg).toFixed(1)}%</td><td>${r.rng.toFixed(2)}×</td><td>${fmtVol(r.vol)}</td><td>${r.rvol.toFixed(1)}×</td><td>−${r.off.toFixed(1)}%</td></tr>`).join('') + '</table>';
+  const sec = (title, rule, rows, cand, nrule) => `<div class="note"><b style="color:#c9d1d9">${title}</b> · ${rule}</div>` + (rows.length ? tbl(rows) : HOT.t && !HOT.busy ? `<div class="note">Không mã nào đạt${cand ? ` (${cand} mã đạt ${nrule} điều kiện đầu nhưng RVOL < ${HOTC.rvol}×)` : ''}.</div>` : '');
+  h += sec('Coin', `đã bơm (đỉnh / đáy 24h ≥ ${HOTC.range}×) · vol 24h ≥ ${HOTC.vol / 1e6}M · RVOL ≥ ${HOTC.rvol}× · đã xả ≥ ${HOTC.off}% từ đỉnh · tối đa ${HOTC.max} mã`, HOT.rows, HOT.cand, 3)
+    + sec('📈 Cổ phiếu Mỹ', `|%24h| ≥ ${HOTC.sChg} · vol 24h ≥ ${HOTC.sVol / 1e6}M · RVOL ≥ ${HOTC.rvol}× · tối đa ${HOTC.max} mã`, HOT.stk || [], HOT.scand, 2);
   h += `<label><input type="checkbox" data-hot="auto" ${st.hotOn ? 'checked' : ''}> Tự quét lại mỗi 15 phút khi TDV đang mở</label>`
     + '<div class="note">Bấm một dòng để mở chart. Đây là bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.</div>';
   box.innerHTML = h;
@@ -1585,7 +1594,7 @@ function hotInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
-  'v62 · 🎯 Coin nóng (hàng watchlist): tự lọc coin Binance Futures đang "in-play" — đã bơm (đỉnh / đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh, tối đa 5 mã. Bấm để mở chart. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.',
+  'v63 · 🎯 Mã nóng (hàng watchlist): tự lọc mã "in-play" trên Binance Futures. Coin: đã bơm (đỉnh / đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh. 📈 Cổ phiếu Mỹ: |%24h| ≥ 4, vol 24h ≥ 5M, RVOL ≥ 2×. Mỗi nhóm tối đa 5 mã, bấm để mở chart. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.',
   'v60 · ⚙ Cài đặt chia 4 tab (Chỉ báo · Cảnh báo · Kênh báo · Thử nghiệm), ghi chú dài thu gọn — bấm để mở. 📥 Tín hiệu: mỗi thẻ có nhãn ▲ LONG / ▼ SHORT ở đầu, thẻ setup viền vàng.',
   'v59 · Thanh công cụ gọn lại: hàng trên là mã + khung + giá, bên phải là 📥 Tín hiệu / 📋 Bảng setup / ⭐ Chiêu tốt nhất; Replay, chia màn hình, 🔔+ Nhiều chart, Sao lưu / Khôi phục / Xóa hết nằm trong \"⋯ Thêm\". Bảng setup và watchlist: SELL luôn đỏ ▼, BUY luôn xanh ▲.',
   'v58 · Giao diện rõ hơn theo góp ý nhóm: bảng "Kế hoạch vào lệnh" có nhãn ▼ SELL đỏ / ▲ BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP; xanh / đỏ chỉ còn nghĩa là chiều lệnh, luôn kèm mũi tên; thông báo tín hiệu có vạch màu theo chiều. Bấm "Chi tiết" để xem đầy đủ như cũ.',
