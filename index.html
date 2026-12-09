@@ -109,6 +109,9 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 #cat .subs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}#cat .subs button{font-size:11px;padding:1px 8px}#cat input{background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:4px;padding:3px 8px;width:180px;font-size:12px}
 #cat .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:3px}#cat .it>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}#cat .it>span:last-child{flex:none}#cat .it{display:flex;justify-content:space-between;gap:6px;padding:3px 7px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden}#cat .it:hover{background:#21262d}
 #cat .it b{font-weight:600}#cat .it small{color:#8b949e;overflow:hidden;text-overflow:ellipsis}#cat .up{color:#56d364}#cat .dn{color:#ff7b72}#cat .note{color:#8b949e;margin:4px 0}
+#hot{position:absolute;left:10px;top:8px;z-index:9;max-width:calc(100% - 20px);max-height:82%;overflow:auto;background:#161b22f7;border:1px solid #30363d;border-radius:8px;padding:8px 10px;font-size:12px;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px #000c}
+#hot table{border-collapse:collapse;margin:6px 0}#hot td,#hot th{padding:3px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #21262d}#hot th{color:#8b949e;font-weight:400}#hot td:first-child,#hot th:first-child{text-align:left}#hot tr.r{cursor:pointer}#hot tr.r:hover{background:#21262d}#hot tr.r.on td:first-child{color:#79b8ff}
+#hot .up{color:#56d364}#hot .dn{color:#ff7b72}#hot .note{color:#8b949e;margin:4px 0;max-width:520px;white-space:normal;line-height:1.45}#hot .hd{display:flex;align-items:center;gap:8px;white-space:nowrap}#hot .hd b{font-size:13px}#hot button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:4px;padding:1px 8px;font-size:12px;cursor:pointer}#hot button:disabled{opacity:.6;cursor:default}#hot label{display:block;color:#8b949e;margin-top:4px;cursor:pointer}
 #wltab table{border-collapse:collapse}#wltab td,#wltab th{padding:2px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #21262d}#wltab td:first-child,#wltab th:first-child{text-align:left}
 #wltab td:nth-child(2),#wltab th:nth-child(2){text-align:left}#wltab tr.r{cursor:pointer}#wltab tr.r:hover{background:#21262d}#wltab .ok{color:#56d364}#wltab .bad{color:#ff7b72}#wltab .w{color:#f2cc60}#wltab small{color:#8b949e}
 #wltab button{background:#3d2e00;border:1px solid #d29922;color:#f2cc60;border-radius:4px;padding:1px 8px;font-size:12px;cursor:pointer;margin-left:6px}#plan button{pointer-events:auto;background:#3d2e00;border:1px solid #d29922;color:#f2cc60;border-radius:4px;padding:1px 8px;font-size:12px;cursor:pointer;margin-left:6px}#plan button:disabled{opacity:.6;cursor:default}#plan .bad{color:#ff7b72;font-weight:600}#plan .ok{color:#56d364;font-weight:600}#plan small{color:#8b949e}
@@ -152,6 +155,9 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
 </div>
 <div class="bar" id="bar2">
   <span id="favs" style="display:flex;gap:5px;flex-wrap:wrap"></span>
+  <span class="sep"></span>
+  <button class="btn" id="hotbtn" title="Coin nóng (in-play): coin Binance Futures đã bơm (đỉnh/đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh — tối đa 5 mã. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.">🎯 Coin nóng</button>
+  <span id="hots" style="display:flex;gap:5px"></span>
   <span class="sp"></span>
   <span id="emas"></span>
   <span class="sep"></span>
@@ -177,6 +183,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <div id="plan" hidden></div>
     <div id="wltab" hidden></div>
     <div id="cat" hidden></div>
+    <div id="hot" hidden></div>
     <div id="feed" hidden></div>
     <div id="acc" hidden></div>
     <div id="hint" hidden></div>
@@ -282,7 +289,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
   <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
   <small>TDV</small>
-  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v61</span></button>
+  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v62</span></button>
 </div>
 <div id="toasts"></div>
 <script>/*!
@@ -411,7 +418,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v61', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v62', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1156,6 +1163,7 @@ function renderFavs() {
   const f = $('#favs'); if (!f) return; f.textContent = '';
   for (const s of wlSorted()) { const c = el('button', { className: 'chip' + (s === st.symbol ? ' on' : ''), textContent: s }); const b = wlBadge(WL.rows[s]);
     if (b) c.append(el('span', { className: b[0], textContent: b[1] })); c.onclick = () => setSymbol(s); f.append(c); }
+  try { hotChips(); } catch (e) {}
 }
 function renderWlTab() {
   const box = $('#wltab'); if (!box || box.hidden) return;
@@ -1470,7 +1478,7 @@ async function catLoad() {
   try { await wlGate(); const ex = await getJSON(SRC.futures.rest, '/exchangeInfo'); await wlGate(); const tk = await getJSON(SRC.futures.rest, '/ticker/24hr');
     const T = new Map(tk.map(x => [x.symbol, x])), items = [];
     for (const x of ex.symbols) { if (x.status !== 'TRADING' || x.quoteAsset !== 'USDT') continue; const g = catGroup(x); if (!g) continue; const b = x.symbol.replace(/USDT$/, ''), t = T.get(x.symbol) || {};
-      items.push({ g, sym: x.symbol, mk: 'futures', b, name: CATNAME[b] || '', sub: g === 'crypto' ? ((x.underlyingSubType || []).find(z => z !== 'Crypto') || 'Khác') : '', vol: +t.quoteVolume || 0, chg: t.priceChangePercent != null ? +t.priceChangePercent : null }); }
+      items.push({ g, sym: x.symbol, mk: 'futures', b, name: CATNAME[b] || '', sub: g === 'crypto' ? ((x.underlyingSubType || []).find(z => z !== 'Crypto') || 'Khác') : '', vol: +t.quoteVolume || 0, chg: t.priceChangePercent != null ? +t.priceChangePercent : null, hi: +t.highPrice || 0, lo: +t.lowPrice || 0, px: +t.lastPrice || 0 }); }
     for (const [s, n] of [['EURUSD', 'Euro / Đô la'], ['GBPUSD', 'Bảng Anh / Đô la'], ['USDJPY', 'Đô la / Yên']]) items.push({ g: 'fx', sym: s, mk: 'fx', b: s, name: n + ' · giá index Bybit', sub: '', vol: 0, chg: null });
     for (const [s, n] of [['VN30F1M', 'Hợp đồng tháng gần nhất'], ['VN30F2M', 'Hợp đồng tháng kế'], ['VN30F1Q', 'Hợp đồng quý gần'], ['VN30F2Q', 'Hợp đồng quý kế'], ['VN30', 'Chỉ số VN30 cơ sở']]) items.push({ g: 'vn', sym: s, mk: 'vn', b: s, name: n, sub: '', vol: 0, chg: null });
     CAT.items = items; CAT.t = Date.now();
@@ -1504,12 +1512,83 @@ function catInit() {
     if (t.dataset.sub != null && !t.dataset.sym) { CAT.sub = t.dataset.sub; catRender(); return; }
     if (t.dataset.sym) { const mk = t.dataset.mk; if (mk === 'futures' && st.market !== 'futures') st.market = 'futures'; box.hidden = true; btn.classList.remove('on'); setSymbol(t.dataset.sym); } };
 }
+/* v62: 🎯 COIN NÓNG (in-play) — mục watchlist TỰ ĐỘNG theo đúng bộ lọc tin "🎯 IN PLAY" của bot tele (PLAYBOOK mục 0):
+   coin perp USDT trên Binance Futures đã bơm (đỉnh 24h / đáy 24h ≥ 1.3), vol 24h ≥ 20M USDT, RVOL ≥ 2× (vol 24h / trung bình 7 nến ngày đã đóng), đã xả ≥ 10% từ đỉnh 24h; tối đa 5 mã, vol lớn xếp trước.
+   Request: 1 ticker 24h cho cả sàn + 1 nến ngày cho mỗi ứng viên (≤ 10), đi chung cổng wlGate (≤ 18 request/phút). Chỉ quét khi người dùng mở bảng / bật tự quét; bản chia màn hình (embed) không quét.
+   CHỈ là bộ lọc thu hẹp danh sách — không phải tín hiệu vào lệnh. */
+const HOTC = { range: 1.3, vol: 20e6, rvol: 2, off: 10, max: 5, cand: 10, every: 15 * 60e3, keep: 12 * 3600e3 };
+const HOT = Object.assign({ t: 0, rows: [], cand: 0 }, LS.get('tdv:hot', {}), { busy: false, msg: '', err: '' });
+const hotEsc = v => String(v).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+function hotPick(items) {   // ứng viên trước khi tính RVOL: đã bơm + đủ vol + đã xả khỏi đỉnh
+  return items.filter(i => i.g === 'crypto' && i.lo > 0 && i.px > 0 && i.hi / i.lo >= HOTC.range && i.vol >= HOTC.vol && (1 - i.px / i.hi) * 100 >= HOTC.off)
+    .sort((a, b) => b.vol - a.vol).slice(0, HOTC.cand)
+    .map(i => ({ sym: i.sym, b: i.b, chg: i.chg || 0, vol: i.vol, rng: i.hi / i.lo, off: (1 - i.px / i.hi) * 100, px: i.px }));
+}
+function hotRvol(vol, kd) {   // kd = nến ngày của Binance, nến cuối chưa đóng → bỏ; lấy tối đa 7 nến đã đóng gần nhất
+  const prev = (kd || []).slice(0, -1).slice(-7).map(k => +k[7]).filter(v => v > 0);
+  return prev.length ? vol / (prev.reduce((a, v) => a + v, 0) / prev.length) : 0;
+}
+async function hotScan(force) {
+  if (EMBED || HOT.busy || Date.now() < WL.pauseUntil) return;
+  if (!force && Date.now() - HOT.t < HOTC.every) return;
+  HOT.busy = true; HOT.err = ''; HOT.msg = 'Đang tải giá 24h của cả sàn…'; hotRender();
+  try {
+    if (!CAT.items.length || Date.now() - CAT.t > 6 * 3600e3) { CAT.t = 0; await catLoad(); }               // danh mục: biết mã nào là coin (không phải cổ phiếu / hàng hoá / pre-IPO)
+    for (let k = 0; CAT.busy && k < 200; k++) await new Promise(z => setTimeout(z, 300));
+    if (!CAT.items.length) throw new Error(CAT.err || 'không tải được danh mục Binance');
+    let items = CAT.items;
+    if (Date.now() - CAT.t > 60000) { await wlGate(); const tk = await getJSON(SRC.futures.rest, '/ticker/24hr'), T = new Map(tk.map(x => [x.symbol, x]));
+      items = CAT.items.filter(i => i.g === 'crypto' && T.has(i.sym)).map(i => { const t = T.get(i.sym); return Object.assign({}, i, { vol: +t.quoteVolume || 0, chg: +t.priceChangePercent || 0, hi: +t.highPrice || 0, lo: +t.lowPrice || 0, px: +t.lastPrice || 0 }); }); }
+    const cand = hotPick(items), out = [];
+    for (let i = 0; i < cand.length && out.length < HOTC.max; i++) { const r = cand[i]; HOT.msg = `Đang tính RVOL ${r.b} (${i + 1}/${cand.length})…`; hotRender();
+      try { await wlGate(); r.rvol = hotRvol(r.vol, await getJSON(SRC.futures.rest, `/klines?symbol=${encodeURIComponent(r.sym)}&interval=1d&limit=8`)); }
+      catch (e) { if (wlCheckHttp(e)) throw e; continue; }
+      if (r.rvol >= HOTC.rvol) out.push(r); }
+    HOT.rows = out.slice(0, HOTC.max); HOT.cand = cand.length; HOT.t = Date.now(); LS.set('tdv:hot', { t: HOT.t, rows: HOT.rows, cand: HOT.cand });
+  } catch (e) { HOT.err = 'Không quét được: ' + (e.message || e); }
+  finally { HOT.busy = false; HOT.msg = ''; hotRender(); hotChips(); }
+}
+const hotFresh = () => HOT.t && Date.now() - HOT.t < HOTC.keep;
+function hotChips() {   // ≤ 5 chip cạnh nút 🎯: bấm là mở chart mã đó
+  const f = $('#hots'); if (!f) return; f.textContent = ''; if (EMBED || !hotFresh()) return;
+  for (const r of HOT.rows) { const c = el('button', { className: 'chip' + (r.sym === st.symbol ? ' on' : ''), textContent: r.b, title: `${r.sym} · ${r.chg >= 0 ? '+' : ''}${r.chg.toFixed(1)}%/24h · vol ${fmtVol(r.vol)} · RVOL ${r.rvol.toFixed(1)}× · cách đỉnh −${r.off.toFixed(1)}%` });
+    c.append(el('span', { className: 'wb ' + (r.chg >= 0 ? 'f' : 'fs'), textContent: `${r.chg >= 0 ? '▲ +' : '▼ −'}${Math.abs(r.chg).toFixed(0)}%` })); c.onclick = () => hotOpen(r.sym); f.append(c); }
+}
+function hotOpen(sym) { if (st.market !== 'futures' && st.market !== 'demo') st.market = 'futures'; setSymbol(sym); hotRender(); }
+function hotRender() {
+  const box = $('#hot'); if (!box || box.hidden) return;
+  const hm = HOT.t ? new Date(HOT.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '', old = HOT.t && !hotFresh();
+  let h = `<div class="hd"><b>🎯 Coin nóng (in-play)</b><button data-hot="scan" ${HOT.busy ? 'disabled' : ''}>Quét lại</button><small>${hotEsc(HOT.msg || (hm ? 'quét lúc ' + hm + (old ? ' (cũ)' : '') : ''))}</small><button data-hot="close" style="margin-left:auto">✕</button></div>`
+    + `<div class="note">Đã bơm (đỉnh / đáy 24h ≥ ${HOTC.range}×) · vol 24h ≥ ${HOTC.vol / 1e6}M · RVOL ≥ ${HOTC.rvol}× · đã xả ≥ ${HOTC.off}% từ đỉnh · tối đa ${HOTC.max} mã.</div>`;
+  if (HOT.err) h += `<div class="note dn">${hotEsc(HOT.err)}</div>`;
+  if (HOT.rows.length) { h += '<table><tr><th>Mã</th><th>24h</th><th>Đỉnh / đáy</th><th>Vol 24h</th><th>RVOL</th><th>Cách đỉnh</th></tr>';
+    for (const r of HOT.rows) h += `<tr class="r${r.sym === st.symbol ? ' on' : ''}" data-sym="${hotEsc(r.sym)}"><td><b>${hotEsc(r.b)}</b></td><td class="${r.chg >= 0 ? 'up' : 'dn'}">${r.chg >= 0 ? '▲ +' : '▼ −'}${Math.abs(r.chg).toFixed(1)}%</td><td>${r.rng.toFixed(2)}×</td><td>${fmtVol(r.vol)}</td><td>${r.rvol.toFixed(1)}×</td><td>−${r.off.toFixed(1)}%</td></tr>`;
+    h += '</table>'; }
+  else if (HOT.t && !HOT.busy) h += `<div class="note">Không coin nào đạt đủ 4 điều kiện${HOT.cand ? ` (${HOT.cand} mã đạt 3 điều kiện đầu nhưng RVOL < ${HOTC.rvol}×)` : ''}.</div>`;
+  h += `<label><input type="checkbox" data-hot="auto" ${st.hotOn ? 'checked' : ''}> Tự quét lại mỗi 15 phút khi TDV đang mở</label>`
+    + '<div class="note">Bấm một dòng để mở chart. Đây là bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.</div>';
+  box.innerHTML = h;
+}
+function hotInit() {
+  const box = $('#hot'), btn = $('#hotbtn'); if (!box || !btn) return; if (EMBED) { btn.hidden = true; return; }
+  btn.onclick = () => { box.hidden = !box.hidden; btn.classList.toggle('on', !box.hidden); if (box.hidden) return;
+    if (st.hotOn == null) { st.hotOn = true; saveSettings(); }   // mở lần đầu = bật tự quét (tắt được bằng ô tick)
+    hotRender(); hotScan(false); };
+  box.onclick = ev => { const t = ev.target.closest('[data-hot],[data-sym]'); if (!t) return; const a = t.dataset.hot;
+    if (a === 'close') { box.hidden = true; btn.classList.remove('on'); return; }
+    if (a === 'scan') { hotScan(true); return; }
+    if (a === 'auto') { st.hotOn = !!t.checked; saveSettings(); return; }
+    if (t.dataset.sym) hotOpen(t.dataset.sym); };
+  hotChips();
+  setTimeout(() => { if (st.hotOn && !document.hidden) hotScan(false); }, 8000);
+  setInterval(() => { if (st.hotOn && !document.hidden) hotScan(false); }, 60000);
+}
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v62 · 🎯 Coin nóng (hàng watchlist): tự lọc coin Binance Futures đang "in-play" — đã bơm (đỉnh / đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh, tối đa 5 mã. Bấm để mở chart. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.',
   'v60 · ⚙ Cài đặt chia 4 tab (Chỉ báo · Cảnh báo · Kênh báo · Thử nghiệm), ghi chú dài thu gọn — bấm để mở. 📥 Tín hiệu: mỗi thẻ có nhãn ▲ LONG / ▼ SHORT ở đầu, thẻ setup viền vàng.',
   'v59 · Thanh công cụ gọn lại: hàng trên là mã + khung + giá, bên phải là 📥 Tín hiệu / 📋 Bảng setup / ⭐ Chiêu tốt nhất; Replay, chia màn hình, 🔔+ Nhiều chart, Sao lưu / Khôi phục / Xóa hết nằm trong \"⋯ Thêm\". Bảng setup và watchlist: SELL luôn đỏ ▼, BUY luôn xanh ▲.',
   'v58 · Giao diện rõ hơn theo góp ý nhóm: bảng "Kế hoạch vào lệnh" có nhãn ▼ SELL đỏ / ▲ BUY xanh + trạng thái, 5 bước trên một hàng, 3 ô giá Vào / SL / TP; xanh / đỏ chỉ còn nghĩa là chiều lệnh, luôn kèm mũi tên; thông báo tín hiệu có vạch màu theo chiều. Bấm "Chi tiết" để xem đầy đủ như cũ.',
-  'v56 · ⚖ Đồng thuận (hàng nút chỉ báo trên chart): Supertrend của 5m / 15m / 1h / 4h / 1D đang cùng màu hay không + đếm chỉ báo short / long ở khung đang xem. Bấm để xem chi tiết và kết quả test. Bối cảnh, không phải tín hiệu vào lệnh.',
 ];
 function showNews(force) {
   const seen = LS.get('tdv:seenVer', ''); if (!force && seen === D.ver) return; LS.set('tdv:seenVer', D.ver);
@@ -2457,6 +2536,7 @@ renderMAList(); syncUI();
 window.__tdv = { aplusCheck, luxRange, APLUS, planFor, JR, jrTrack, jrStats, WL, wlInfo, renderFavs, renderWlTab, planBacktest, demoBars, runScan, PLAN, calcPlan, st, D, candle, S, rp, chop, fireRaw, OBH, obh1Signals, TR, swingPivots, X1, x1Calc, x1Resolve, x1Run, obh1Resolve, obh1Run, EMBED, SLOT, calcIFVG, calcMACD, calcVWAP, calcSessions, get rsiArr() { return rsiArr; }, get ifvg() { return ifvg; }, get sess() { return sess; }, get macdArr() { return macdArr; }, get lower() { return lower; }, calcSMC, get smc() { return smc; }, maSeries, calcST, calcMS, fire, runScan, get msEv() { return msEv; }, get stArr() { return stArr; }, get drawings() { return drawings; }, get bars() { return bars; }, V, chart };
 load(); loadSymbols();
 try { catInit(); } catch (e) {}
+try { hotInit(); } catch (e) {}
 try { feedInit(); } catch (e) {}
 /* v54: 👤 ĐĂNG NHẬP GOOGLE (tuỳ chọn) + ĐỒNG BỘ. Không đăng nhập thì không tải thư viện nào, TDV chạy y như cũ.
    Đồng bộ: hình vẽ từng mã (tdv:d:*), cài đặt + mã yêu thích (bỏ mã/khung/nguồn đang xem), nhật ký chiêu ⭐, cảnh báo nền. KHÔNG gửi token Telegram.
