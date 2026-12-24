@@ -221,6 +221,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
     <label><input type="checkbox" data-k="ifvg"> IFVG (FVG đảo vai trò)</label>
     <label><input type="checkbox" data-k="sess"> Phiên Tokyo / London / New York</label>
     <label><input type="checkbox" data-k="vwap"> VWAP theo ngày</label>
+    <label title="Chấm trắng = trăng tròn (rằm), vòng rỗng = trăng non (sóc). Chỉ để nhìn: thống kê 115 kỳ rằm BTC 2017–2026 không đủ mạnh để vào lệnh."><input type="checkbox" data-k="moon"> 🌕 Trăng tròn / trăng non</label>
     <label><input type="checkbox" data-k="rsi"> RSI</label>
     <div class="row">Chu kỳ <input type="number" data-k="rsiLen" min="2" max="100" step="1"></div>
     <label><input type="checkbox" data-k="macd"> MACD 12/26/9</label>
@@ -290,7 +291,7 @@ select{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding
   <button class="btn" id="imp" title="Nạp lại từ file sao lưu">Khôi phục</button>
   <button class="btn" id="clr" title="Xóa hết hình vẽ của mã này">Xóa hết</button>
   <small>TDV</small>
-  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v65</span></button>
+  <button class="btn" id="verbtn">Có gì mới · <span id="ver">v66</span></button>
 </div>
 <div id="toasts"></div>
 <script>/*!
@@ -360,7 +361,7 @@ if (!st.vnAdded) {   // v17: VN30F1M joins the quick list once (the chart stays 
 if (/[?&]demo\b/.test(location.search)) st.market = 'demo';
 if (!IV[st.interval]) st.interval = '1h';
 if (!SRC[st.market] || (st.market === 'demo' && !/[?&]demo\b/.test(location.search))) st.market = 'futures';
-const SIG0 = { aAplus: true, aSetup: true, aSetupBad: false, aWl: false, wlSort: true, planCost: 0, plan: true, aPlan: true, trail: false, aTrail: false, trailPad: 0.2, xau1: false, obh1: false, chopWarn: true, chopMute: true, chopN: 4, ms2: false, swing2: 50, luxConf: true, htfBias: true, ifvg: false, fvgLen: 2, fvgMax: 0, sess: false, vwap: false, macd: false, aIfvg: false, aMacd: false, aRsi: false, aSess: false, aLine: false, legend: true, st: true, ms: true, ob: true, fvg: true, rsi: false, rsiLen: 14, atr: 10, mult: 3, swing: 5, aBos: true, aChoch: true, aSt: true, scan: true, sound: true, desk: false, tg: false };
+const SIG0 = { aAplus: true, aSetup: true, aSetupBad: false, aWl: false, wlSort: true, planCost: 0, plan: true, aPlan: true, trail: false, aTrail: false, trailPad: 0.2, xau1: false, obh1: false, chopWarn: true, chopMute: true, chopN: 4, ms2: false, swing2: 50, luxConf: true, htfBias: true, ifvg: false, moon: false, fvgLen: 2, fvgMax: 0, sess: false, vwap: false, macd: false, aIfvg: false, aMacd: false, aRsi: false, aSess: false, aLine: false, legend: true, st: true, ms: true, ob: true, fvg: true, rsi: false, rsiLen: 14, atr: 10, mult: 3, swing: 5, aBos: true, aChoch: true, aSt: true, scan: true, sound: true, desk: false, tg: false };
 st.sig = Object.assign({}, SIG0, st.sig || {});
 if (!Array.isArray(st.mas)) st.mas = (st.ema || []).filter(n => +n > 0).map(n => ({ t: 'EMA', n: +n }));
 delete st.ema;
@@ -419,7 +420,7 @@ const maSeries = {}, maArr = {};
 
 let bars = [], prec = 2, loadTok = 0, loadingOlder = false, noMore = false, olderFailAt = 0;
 let ws = null, lastWs = 0, lastPoll = 0, pollT = null, demoT = null;
-const D = { ver: 'v65', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
+const D = { ver: 'v66', wsUrl: '', wsOpen: 0, wsMsg: 0, wsClose: '', polls: 0, pollErr: '', ticks: 0, err: '' };
 window.addEventListener('error', e => { D.err = String(e.message || e.error || e); });
 const cBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const vBar = b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(38,166,154,.35)' : 'rgba(239,83,80,.35)' });
@@ -1321,6 +1322,22 @@ function drawRsiPane() {
   });
   ctx.restore();
 }
+/* v66: 🌕 pha trăng — công thức Meeus (k nguyên = trăng non, k + 0.5 = trăng tròn), sai số cỡ vài phút. Trả về giây UTC. */
+function moonT(k) { const T = k / 1236.85, r = Math.PI / 180, E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const J = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T * T * T;
+  const M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * r, Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * r, F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * r, O = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * r;
+  const a = Math.abs(k % 1) > 0.25 ? [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209] : [-0.4072, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208];
+  const c = a[0] * Math.sin(Mp) + a[1] * E * Math.sin(M) + a[2] * Math.sin(2 * Mp) + a[3] * Math.sin(2 * F) + a[4] * E * Math.sin(Mp - M) + a[5] * E * Math.sin(Mp + M) + a[6] * E * E * Math.sin(2 * M) - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M) - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F) + 0.00038 * E * Math.sin(M - 2 * F) - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(O);
+  return (J + c - 2440587.5) * 86400 - 69; }
+function drawMoon() {
+  const n = bars.length; if (n < 2) return; const iv = IV[st.interval] || 60, t0 = bars[0].time - TZ, t1 = bars[n - 1].time - TZ + iv;
+  let k = Math.floor((t0 - 947182440) / 2551442.9) - 1; ctx.save(); ctx.lineWidth = 1.5;
+  for (; ; k += 0.5) { const t = moonT(k); if (t < t0) continue; if (t >= t1) break;
+    let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time - TZ <= t) lo = m; else hi = m - 1; }
+    const x = V.x0 + V.sp * lo; if (x < -8 || x > V.w + 8) continue; const full = Math.abs(k % 1) > 0.25;
+    ctx.beginPath(); ctx.arc(x, 14, 5, 0, 2 * Math.PI); ctx.fillStyle = full ? '#e6edf3' : '#0d1117'; ctx.fill(); ctx.strokeStyle = '#8b949e'; ctx.stroke(); }
+  ctx.restore();
+}
 function drawSessions() {
   ctx.save(); ctx.font = '10px system-ui,sans-serif'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
   for (const z of sess) { const x1 = V.x0 + V.sp * (z.i0 - 0.5), x2 = V.x0 + V.sp * (z.i1 + 0.5); if (x2 < 0 || x1 > V.w) continue;
@@ -1355,6 +1372,7 @@ function drawStruct(list, big) {
 function drawMS() {
   const g = st.sig;
   if (g.sess && sess.length) drawSessions();
+  if (g.moon) drawMoon();
   if (smc.ob.length || smc.fvg.length) drawZones();
   if (g.ifvg && (ifvg.zones.length || ifvg.sig.length)) drawIFVG();
   if (g.ms && msEv.length) drawStruct(msEv, false);
@@ -1605,10 +1623,10 @@ function hotInit() {
 }
 /* v50: "có gì mới" — hiện 1 lần sau mỗi lần cập nhật, bấm số phiên bản để xem lại */
 const WHATSNEW = [   // chỉ giữ ~4 dòng mới nhất
+  'v66 · 🌕 Pha trăng: ⚙ Cài đặt → Chỉ báo → "Trăng tròn / trăng non". Chấm trắng trên đầu chart = rằm, vòng rỗng = trăng non. Chỉ để nhìn — thống kê 115 kỳ rằm trên BTC (2017–2026): 3 ngày trước rằm +0.95%, 3 ngày sau −0.25%, chưa đủ mạnh để thành tín hiệu.',
   'v65 · FVG vẽ giống LuxAlgo: ô nhỏ gọn ngay tại khoảng trống (dài 2 nến), màu đặc hơn, không chữ, có vạch giữa — hết cảnh ô FVG kéo dài phủ kín chart. Chỉnh ở ⚙ Cài đặt → Chỉ báo, dưới ô FVG: "Ô FVG dài … nến" (0 = kéo tới mép phải như bản cũ) và "bỏ FVG cao hơn … × ATR" (ví dụ 1.5 để ẩn FVG quá to). Chỉ đổi cách vẽ, không đổi tín hiệu.',
   'v63 · 🎯 Mã nóng (hàng watchlist): tự lọc mã "in-play" trên Binance Futures. Coin: đã bơm (đỉnh / đáy 24h ≥ 1.3×), vol 24h ≥ 20M, RVOL ≥ 2×, đã xả ≥ 10% từ đỉnh. 📈 Cổ phiếu Mỹ: |%24h| ≥ 4, vol 24h ≥ 5M, RVOL ≥ 2×. Mỗi nhóm tối đa 5 mã, bấm để mở chart. Bộ lọc thu hẹp danh sách, không phải tín hiệu vào lệnh.',
   'v60 · ⚙ Cài đặt chia 4 tab (Chỉ báo · Cảnh báo · Kênh báo · Thử nghiệm), ghi chú dài thu gọn — bấm để mở. 📥 Tín hiệu: mỗi thẻ có nhãn ▲ LONG / ▼ SHORT ở đầu, thẻ setup viền vàng.',
-  'v59 · Thanh công cụ gọn lại: hàng trên là mã + khung + giá, bên phải là 📥 Tín hiệu / 📋 Bảng setup / ⭐ Chiêu tốt nhất; Replay, chia màn hình, 🔔+ Nhiều chart, Sao lưu / Khôi phục / Xóa hết nằm trong \"⋯ Thêm\". Bảng setup và watchlist: SELL luôn đỏ ▼, BUY luôn xanh ▲.',
 ];
 function showNews(force) {
   const seen = LS.get('tdv:seenVer', ''); if (!force && seen === D.ver) return; LS.set('tdv:seenVer', D.ver);
